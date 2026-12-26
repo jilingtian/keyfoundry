@@ -4,6 +4,7 @@ import { useAppDataStore } from "@/stores/appData";
 import { chineseAccuracy } from "@/engine/chineseAccuracy";
 import type { SessionResult } from "@/engine/types";
 import { CHINESE_TEXTS } from "@/data/corpus";
+import { flush } from "@/data/repository";
 
 const emit = defineEmits<{ (e: "back"): void }>();
 
@@ -45,6 +46,7 @@ function submit(): void {
     errorKeys: [],
   };
   appData.data.history.push(res);
+  void flush();
 }
 
 pickText();

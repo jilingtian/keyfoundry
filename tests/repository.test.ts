@@ -6,6 +6,7 @@ import { DEFAULT_DATA } from "@/engine/types";
 class FakeStore {
   data: Record<string, unknown> = {};
   writeCount = 0;
+  saveCount = 0;
 
   async get<T>(key: string): Promise<T | undefined> {
     return this.data[key] as T | undefined;
@@ -18,6 +19,7 @@ class FakeStore {
 
   async save(): Promise<void> {
     // real store persists to disk here; nothing to do for the in-memory fake
+    this.saveCount += 1;
   }
 }
 
@@ -67,5 +69,19 @@ describe("repository", () => {
 
     await vi.advanceTimersByTimeAsync(1);
     expect(store.writeCount).toBe(1);
+  });
+
+  test("flush uses the injected atomic writer instead of store.save", async () => {
+    let written = "";
+    initRepository(store, async (json: string) => {
+      written = json;
+    });
+
+    scheduleSave(sampleData());
+    await flush();
+
+    expect(written).toContain("app-data");
+    expect(store.writeCount).toBe(1); // set() still keeps in-memory state
+    expect(store.saveCount).toBe(0); // writer path bypasses the non-atomic save
   });
 });

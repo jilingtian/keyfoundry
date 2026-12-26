@@ -1,11 +1,13 @@
 import type { KeyStat, KeyStats } from "./types";
 import { HOME_ROW } from "./types";
 
-// Ordered learning path: home row first, then one key at a time outward to punctuation.
+// Ordered learning path: home row first, then one key at a time outward to
+// punctuation. Space sits after all 26 letters (so the sentence stage becomes
+// reachable) and before punctuation (so the paragraph stage needs it too).
 export const KEY_ORDER: string[] = [
   ...HOME_ROW,
   "g", "h", "e", "i", "r", "u", "t", "y", "w", "o", "q", "p",
-  "z", "x", "c", "v", "b", "n", "m", ",", ".", "/",
+  "z", "x", "c", "v", "b", "n", "m", " ", ",", ".", "/",
 ];
 
 export function isKeyMastered(stat: KeyStat): boolean {
@@ -33,4 +35,14 @@ export function nextUnlockKey(unlocked: string[]): string | null {
     if (!set.has(key)) return key;
   }
   return null;
+}
+
+// Whether the frontier (most recently unlocked) key is mastered and no active
+// key is struggling — the gate for unlocking the next key automatically.
+export function shouldUnlockNext(keyStats: KeyStats, unlocked: string[]): boolean {
+  const frontier = unlocked[unlocked.length - 1];
+  if (!frontier) return false;
+  const stat = keyStats[frontier];
+  if (!stat || !isKeyMastered(stat)) return false;
+  return !shouldStay(keyStats, unlocked);
 }

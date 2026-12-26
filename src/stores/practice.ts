@@ -2,13 +2,14 @@ import { computed, ref, shallowRef } from "vue";
 import { defineStore } from "pinia";
 import { createEngine } from "@/engine/typingEngine";
 import type { EngineState } from "@/engine/typingEngine";
-import { isKeyMastered, nextUnlockKey } from "@/engine/adaptive";
+import { nextUnlockKey, shouldUnlockNext } from "@/engine/adaptive";
 import { filterWords, generateSegment } from "@/engine/contentGenerator";
 import { HOME_ROW } from "@/engine/types";
 import type { KeyStats, SessionResult } from "@/engine/types";
 import { useAppDataStore } from "@/stores/appData";
 import { playHit, playMiss, playUnlock } from "@/lib/sounds";
 import { WORD_LIST } from "@/data/corpus";
+import { flush } from "@/data/repository";
 
 type Stage = "home" | "combo" | "word" | "sentence" | "paragraph";
 
@@ -137,7 +138,7 @@ export const usePracticeStore = defineStore("practice", () => {
 
   function onKey(e: KeyboardEvent): void {
     if (!engine.value) return;
-    if (e.key === "Backspace") {
+    if (e.key === "Backspace" && !e.isComposing) {
       e.preventDefault();
       engine.value.backspace();
       syncState();
@@ -176,22 +177,19 @@ export const usePracticeStore = defineStore("practice", () => {
         .map(([k]) => k),
     };
     appData.data.history.push(result);
+    void flush();
 
     checkMasteryUnlock();
     startSegment();
   }
 
-  // Unlock one new key when the frontier (most recently unlocked) key is mastered.
+  // Unlock one new key when the frontier key is mastered and no key is struggling.
   function checkMasteryUnlock(): void {
-    const frontier = unlocked.value[unlocked.value.length - 1];
-    if (!frontier) return;
-    const stat = appData.data.keyStats[frontier];
-    if (!stat || !isKeyMastered(stat)) return;
     const next = nextUnlockKey(unlocked.value);
-    if (next) {
-      appData.data.progress.unlocked.push(next);
-      playUnlock();
-    }
+    if (!next) return;
+    if (!shouldUnlockNext(appData.data.keyStats, unlocked.value)) return;
+    appData.data.progress.unlocked.push(next);
+    playUnlock();
   }
 
   function skipKey(): void {

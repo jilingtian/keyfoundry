@@ -17,9 +17,14 @@ export interface StoreLike {
 let store: StoreLike | null = null;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let pending: AppData | null = null;
+// Optional atomic writer: when provided, flush() uses it instead of store.save()
+// (tauri-plugin-store's save() is a non-atomic truncate-then-write). The writer
+// receives the serialized store JSON and must persist it atomically.
+let atomicWriter: ((json: string) => Promise<void>) | null = null;
 
-export function initRepository(s: StoreLike): void {
+export function initRepository(s: StoreLike, writer?: (json: string) => Promise<void>): void {
   store = s;
+  atomicWriter = writer ?? null;
 }
 
 function requireStore(): StoreLike {
@@ -75,7 +80,11 @@ export async function flush(): Promise<void> {
   if (!pending) return;
   const s = requireStore();
   await s.set(STORE_KEY, pending);
-  await s.save();
+  if (atomicWriter) {
+    await atomicWriter(JSON.stringify({ [STORE_KEY]: pending }));
+  } else {
+    await s.save();
+  }
   pending = null;
 }
 

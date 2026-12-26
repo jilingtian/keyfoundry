@@ -6,6 +6,7 @@ import type { SessionResult } from "@/engine/types";
 import { useAppDataStore } from "@/stores/appData";
 import { playHit, playMiss, playUnlock } from "@/lib/sounds";
 import { ENDLESS_TEXTS } from "@/data/corpus";
+import { flush } from "@/data/repository";
 
 interface TierDef {
   wpmGate: number;
@@ -66,7 +67,7 @@ export const useEndlessStore = defineStore("endless", () => {
 
   function onKey(e: KeyboardEvent): void {
     if (!engine.value || result.value) return;
-    if (e.key === "Backspace") {
+    if (e.key === "Backspace" && !e.isComposing) {
       e.preventDefault();
       engine.value.backspace();
       sync();
@@ -104,6 +105,7 @@ export const useEndlessStore = defineStore("endless", () => {
     result.value = res;
     passed.value = res.wpm >= tierDef.value.wpmGate && res.accuracy >= tierDef.value.accGate;
     appData.data.history.push(res);
+    void flush();
     if (passed.value && tier.value < TIERS.length - 1) {
       appData.data.progress.endlessTier = tier.value + 1;
       playUnlock();

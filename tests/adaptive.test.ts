@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { isKeyMastered, KEY_ORDER, nextUnlockKey, shouldStay } from "@/engine/adaptive";
+import {
+  isKeyMastered,
+  KEY_ORDER,
+  nextUnlockKey,
+  shouldStay,
+  shouldUnlockNext,
+} from "@/engine/adaptive";
 import type { KeyStat } from "@/engine/types";
+import { HOME_ROW } from "@/engine/types";
 
 function makeStat(opts: {
   count: number;
@@ -62,5 +69,29 @@ describe("adaptive", () => {
     expect(KEY_ORDER[7]).toBe(";");
     expect(nextUnlockKey(["a", "s"])).toBe("d");
     expect(nextUnlockKey(KEY_ORDER)).toBeNull();
+  });
+
+  test("KEY_ORDER 含空格，且在所有字母之后、标点之前", () => {
+    expect(KEY_ORDER.indexOf(" ")).toBe(27);
+    expect(KEY_ORDER[27]).toBe(" ");
+    expect(KEY_ORDER[28]).toBe(",");
+  });
+
+  test("shouldUnlockNext: frontier 达标且无挣扎 → true", () => {
+    const keyStats = { ";": makeStat({ count: 20, recent10Correct: 10 }) };
+    expect(shouldUnlockNext(keyStats, HOME_ROW)).toBe(true);
+  });
+
+  test("shouldUnlockNext: frontier 未达标 → false", () => {
+    const keyStats = { ";": makeStat({ count: 10, recent10Correct: 10 }) };
+    expect(shouldUnlockNext(keyStats, HOME_ROW)).toBe(false);
+  });
+
+  test("shouldUnlockNext: 任一键挣扎(最近20次<80%) → false", () => {
+    const keyStats = {
+      ";": makeStat({ count: 20, recent10Correct: 10 }),
+      a: makeStat({ count: 20, recent20Correct: 15 }),
+    };
+    expect(shouldUnlockNext(keyStats, HOME_ROW)).toBe(false);
   });
 });
