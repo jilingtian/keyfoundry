@@ -41,4 +41,15 @@ export default {
     tip: "打完整段即结算，凭成绩解锁更高难度",
     tiers: ["简单", "中等", "困难"],
   },
+  chinese: {
+    back: "返回",
+    title: "中文测速",
+    placeholder: "切换到中文输入法，在这里打字…",
+    submit: "提交",
+    again: "换一段",
+    accuracy: "准确率",
+    cpm: "字/分",
+    duration: "耗时",
+    typed: "已输入 {n} 字 / 目标 {m} 字",
+  },
 };
