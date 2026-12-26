@@ -3,18 +3,13 @@ import { ref } from "vue";
 import { useAppDataStore } from "@/stores/appData";
 import { chineseAccuracy } from "@/engine/chineseAccuracy";
 import type { SessionResult } from "@/engine/types";
+import { CHINESE_TEXTS } from "@/data/corpus";
 
 const emit = defineEmits<{ (e: "back"): void }>();
 
 const appData = useAppDataStore();
 
-// Self-written neutral passages (public-domain style); the packaged corpus task
-// will expand these with sourced material.
-const TEXTS = [
-  "盲打是一项值得慢慢练习的技能。开始时不要着急，把手指放在基准键上，眼睛看着屏幕，让每一个字母都落得准确。速度会在准确的基础上自然增长。",
-  "每天练习十分钟，胜过偶尔练一小时。手指会记住每一个键的位置，直到你不再需要低头寻找。坚持是最简单的秘诀，也是最难做到的事。",
-  "学会盲打之后，写作和回复消息都会变得轻松许多。你的注意力不再被键盘分散，而是可以完全放在想表达的内容上。",
-];
+const TEXTS = CHINESE_TEXTS;
 
 const target = ref("");
 const input = ref("");

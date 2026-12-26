@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { toRaw } from "vue";
+import { useI18n } from "vue-i18n";
 import { useSettingsStore } from "@/stores/settings";
 import { useAppDataStore } from "@/stores/appData";
 import { exportData, resetData } from "@/data/repository";
@@ -10,6 +11,7 @@ import type { ThemeMode } from "@/engine/types";
 
 const emit = defineEmits<{ (e: "back"): void }>();
 
+const { t } = useI18n();
 const settings = useSettingsStore();
 const appData = useAppDataStore();
 
@@ -41,12 +43,12 @@ async function onExportLogs(): Promise<void> {
 async function onReset(): Promise<void> {
   let ok: boolean;
   try {
-    ok = await confirm("重置将清空全部练习记录与解锁进度，且不可恢复。", {
-      title: "重置进度",
+    ok = await confirm(t("settings.resetConfirm"), {
+      title: t("settings.resetTitle"),
       kind: "warning",
     });
   } catch {
-    ok = window.confirm("重置将清空全部练习记录与解锁进度，且不可恢复。");
+    ok = window.confirm(t("settings.resetConfirm"));
   }
   if (!ok) return;
   await resetData();

@@ -28,7 +28,7 @@ defineEmits<{ (e: "navigate", view: string): void }>();
       </button>
       <button class="mode-card" @click="$emit('navigate', 'settings')">
         <span class="mode-title">{{ $t("home.settings") }}</span>
-        <span class="mode-desc">音效、暗色、休息提醒与数据</span>
+        <span class="mode-desc">{{ $t("home.settingsDesc") }}</span>
       </button>
     </nav>
   </section>

@@ -62,7 +62,7 @@ function formatDate(iso: string): string {
             class="milestone"
             :class="{ reached: m.reached, current: m.id === currentMilestoneId }"
           >
-            <span class="m-label">{{ m.label }}</span>
+            <span class="m-label">{{ $t(m.label) }}</span>
             <div class="m-bar">
               <div class="m-fill" :style="{ width: `${m.progress * 100}%` }"></div>
             </div>
@@ -111,7 +111,7 @@ function formatDate(iso: string): string {
         <ul v-if="chineseSessions.length" class="sessions">
           <li v-for="(s, i) in chineseSessions.slice(0, 6)" :key="i" class="session">
             <span>{{ formatDate(s.date) }}</span>
-            <strong>{{ s.wpm }} 字/分</strong>
+            <strong>{{ s.wpm }} {{ $t("chinese.cpm") }}</strong>
             <span>{{ Math.round(s.accuracy * 100) }}%</span>
           </li>
         </ul>

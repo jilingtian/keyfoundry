@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <div class="typing-surface" aria-label="练习文本">
+    <div class="typing-surface" :aria-label="$t('practice.text')">
       <span v-for="(ch, i) in practice.target" :key="i" :class="charClass(i)">
         {{ displayChar(ch) }}
       </span>

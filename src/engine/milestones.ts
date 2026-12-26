@@ -14,12 +14,13 @@ interface SpeedGoal {
   accuracy: number;
 }
 
+// `label` holds an i18n key; the UI resolves it to a locale string.
 const MILESTONE_DEFS: Array<{ id: number; label: string; goal?: SpeedGoal }> = [
-  { id: 1, label: "基准键掌握" },
-  { id: 2, label: "全键盘解锁" },
-  { id: 3, label: "英文 25 WPM / 92%", goal: { wpm: 25, accuracy: 0.92 } },
-  { id: 4, label: "英文 40 WPM / 95%", goal: { wpm: 40, accuracy: 0.95 } },
-  { id: 5, label: "英文 60 WPM / 97%", goal: { wpm: 60, accuracy: 0.97 } },
+  { id: 1, label: "progress.m1" },
+  { id: 2, label: "progress.m2" },
+  { id: 3, label: "progress.m3", goal: { wpm: 25, accuracy: 0.92 } },
+  { id: 4, label: "progress.m4", goal: { wpm: 40, accuracy: 0.95 } },
+  { id: 5, label: "progress.m5", goal: { wpm: 60, accuracy: 0.97 } },
 ];
 
 const DAY_MS = 86400000;

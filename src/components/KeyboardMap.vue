@@ -16,17 +16,7 @@ const FINGER: Record<string, string> = {
   z: "lp", x: "lr", c: "lm", v: "li", b: "li", n: "ri", m: "ri", ",": "rm", ".": "rr", "/": "rp",
 };
 
-const LEGEND: Array<{ cls: string; label: string }> = [
-  { cls: "lp", label: "左小指" },
-  { cls: "lr", label: "左无名指" },
-  { cls: "lm", label: "左中指" },
-  { cls: "li", label: "左食指" },
-  { cls: "ri", label: "右食指" },
-  { cls: "rm", label: "右中指" },
-  { cls: "rr", label: "右无名指" },
-  { cls: "rp", label: "右小指" },
-  { cls: "thumb", label: "拇指" },
-];
+const LEGEND = ["lp", "lr", "lm", "li", "ri", "rm", "rr", "rp", "thumb"];
 
 const unlockedSet = computed(() => new Set(props.unlocked));
 </script>
@@ -44,12 +34,12 @@ const unlockedSet = computed(() => new Set(props.unlocked));
       </div>
     </div>
     <div class="row">
-      <div class="key thumb" :class="{ unlocked: unlockedSet.has(' ') }">空格</div>
+      <div class="key thumb" :class="{ unlocked: unlockedSet.has(' ') }">{{ $t("keyboard.space") }}</div>
     </div>
 
     <div class="legend">
-      <span v-for="f in LEGEND" :key="f.cls" class="legend-item" :class="f.cls">
-        <i class="dot" />{{ f.label }}
+      <span v-for="f in LEGEND" :key="f" class="legend-item" :class="f">
+        <i class="dot" />{{ $t(`keyboard.${f}`) }}
       </span>
     </div>
   </div>

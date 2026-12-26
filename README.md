@@ -1,7 +1,61 @@
-# Tauri + Vue + TypeScript
+# 零基础盲打（typing-tutor）
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+一款**免费、开源（MIT）、零联网、零埋点**的盲打学习桌面应用，面向从零开始的用户。从基准键起步，按表现**自适应解锁新键**，一路练到英文段落与中文整段测速。支持 Windows 与 macOS。
 
-## Recommended IDE Setup
+## 特性
 
-- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+- **练习模式（可跳过）**：从 `ASDF JKL;` 基准键开始，按「样本 / 正确率 / 反应时间」自动解锁下一个键；卡住可手动跳过，永不挫败。
+- **征服地图**：QWERTY 键盘可视化，每解锁一键点亮一格，兼作手指分工图。
+- **无尽模式（不可跳过）**：随机文章测速，简单 → 中等 → 困难三档，达标（25 WPM / 92%）解锁下一档。
+- **中文测速**：系统输入法整段输入，编辑距离准确率 + 字/分。
+- **进度面板**：五级里程碑（基准键 → 全键盘 → 25 / 40 / 60 WPM）、距下一级百分比、预计还需天数、易错键、进步曲线、历史记录。
+- **街机爽感**：连击数、命中/错误/解锁音效、按键动画。
+- **休息提醒**、暗色模式（跟随系统 / 手动）、进度导出与重置、反馈与捐赠入口。
+- **完全离线**：练习内容全部打包，无后端、无账号、无上传。
+
+## 技术栈
+
+Tauri v2 · Vue 3 · TypeScript · Vite · Pinia · vue-i18n · Vitest · tauri-plugin-store / opener / log / dialog / fs / single-instance
+
+## 开发
+
+```bash
+npm install          # 安装依赖
+npm run tauri dev    # 启动桌面应用（开发）
+npm test             # 运行单元测试（Vitest）
+npm run build        # 类型检查 + 前端构建
+```
+
+> 直接 `npm run dev` 可在浏览器里跑纯前端（此时无持久化，数据仅在内存中）。
+
+## 架构
+
+```
+src/
+  engine/            # 纯逻辑（与框架无关，Vitest 单测）
+    typingEngine.ts      # 逐键状态机（对错/连击/每键统计/退格不抹错）
+    adaptive.ts          # 键顺序 + 掌握/停留判定 + 下一个解锁键
+    contentGenerator.ts  # 按已解锁键加权生成练习内容
+    milestones.ts        # 五级里程碑 + 距目标天数估算
+    chineseAccuracy.ts   # 编辑距离 + 中文准确率（夹在 [0,1]）
+  data/
+    repository.ts    # tauri-plugin-store 封装：加载 / debounce 落盘 / 导出 / 重置
+    corpus.ts        # 离线打包语料（英文词表 / 中文段落 / 无尽文章）
+  stores/            # Pinia：appData（数据真源）· practice · endless · progress · settings
+  components/        # Vue 视图：Home · Practice · KeyboardMap · Endless · ChineseTest · Progress · Settings
+  i18n/              # vue-i18n，v1 简体中文，结构预留英文
+```
+
+- **数据流**：`appData` store 持有唯一持久化数据真源，深监听变更 → `scheduleSave`（3 秒 debounce）→ plugin-store 落盘。
+- **英文**用 `keydown` 逐键判定；**中文**走系统 IME 整段对比。
+- **错误按首次按键判定**，退格改对不抹错；练习模式一次解锁一个键。
+
+## 路线图
+
+- **v1（当前）**：可演示单机版 —— 练习 / 无尽 / 中文测速 / 进度面板 / 设置。
+- **上架前**：打包签名（macOS 公证 + App Store、Windows 安装包）、隐私政策与 EULA、品牌名与图标、英文 UI、真实反馈/捐赠地址。
+- **后续**：多用户档案、中文打字增强、崩溃报告（opt-in）。
+
+## 许可
+
+[MIT](LICENSE)

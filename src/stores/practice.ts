@@ -8,22 +8,12 @@ import { HOME_ROW } from "@/engine/types";
 import type { KeyStats, SessionResult } from "@/engine/types";
 import { useAppDataStore } from "@/stores/appData";
 import { playHit, playMiss, playUnlock } from "@/lib/sounds";
+import { WORD_LIST } from "@/data/corpus";
 
 type Stage = "home" | "combo" | "word" | "sentence" | "paragraph";
 
 const ALL_LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const COMMON_PUNCT = [",", ".", "/", ";"];
-
-// Minimal bundled vocabulary for the word/sentence stages (expanded in the
-// corpus packaging task). Words outside the unlocked set are filtered out.
-const WORD_LIST = [
-  "as", "ask", "dad", "sad", "fad", "add", "all", "lad", "fall", "hall",
-  "shall", "slash", "flag", "flask", "jazz", "lass", "sash", "dash", "gas",
-  "had", "has", "and", "the", "for", "you", "can", "not", "but", "are", "was",
-  "have", "from", "they", "this", "that", "with", "will", "your", "what", "when",
-  "make", "like", "time", "just", "know", "take", "into", "good", "some", "them",
-  "see", "work", "look", "word", "more", "come", "over", "think", "also", "back",
-];
 
 const SEGMENT_LENGTH: Record<Stage, number> = {
   home: 14,
