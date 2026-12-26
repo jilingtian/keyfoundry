@@ -4,6 +4,7 @@ import HomeView from "@/components/HomeView.vue";
 import PracticeView from "@/components/PracticeView.vue";
 import EndlessView from "@/components/EndlessView.vue";
 import ChineseTest from "@/components/ChineseTest.vue";
+import ProgressPanel from "@/components/ProgressPanel.vue";
 import { useAppDataStore } from "@/stores/appData";
 
 const appData = useAppDataStore();
@@ -20,6 +21,7 @@ onMounted(() => {
     <PracticeView v-else-if="view === 'practice'" @back="view = 'home'" />
     <EndlessView v-else-if="view === 'endless'" @back="view = 'home'" />
     <ChineseTest v-else-if="view === 'chinese'" @back="view = 'home'" />
+    <ProgressPanel v-else-if="view === 'progress'" @back="view = 'home'" />
     <section v-else class="placeholder">
       <button class="ghost" @click="view = 'home'">{{ $t("practice.back") }}</button>
       <p>该模块即将加入</p>
