@@ -19,11 +19,18 @@ export interface SessionResult {
   errorKeys: string[];
 }
 
+export type ThemeMode = "system" | "light" | "dark";
+
 export interface AppData {
   progress: { unlocked: string[]; endlessTier: number };
   keyStats: KeyStats;
   history: SessionResult[];
-  settings: { sound: boolean; darkMode: boolean; breakReminder: boolean };
+  settings: {
+    sound: boolean;
+    darkMode: ThemeMode;
+    breakReminder: boolean;
+    breakMinutes: number;
+  };
 }
 
 // The eight home-row keys are the starting position: available from the start,
@@ -34,5 +41,5 @@ export const DEFAULT_DATA: AppData = {
   progress: { unlocked: [...HOME_ROW], endlessTier: 0 },
   keyStats: {},
   history: [],
-  settings: { sound: true, darkMode: false, breakReminder: true },
+  settings: { sound: true, darkMode: "system", breakReminder: true, breakMinutes: 30 },
 };

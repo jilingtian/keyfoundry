@@ -49,6 +49,21 @@ button {
   outline-offset: 2px;
 }
 
+:root[data-theme="light"] {
+  --bg: #f5f3ee;
+  --bg-soft: #ece9e2;
+  --surface: #ffffff;
+  --surface-2: #e6e3da;
+  --ink: #1b1c2a;
+  --ink-dim: #565a72;
+  --ink-faint: #8b8fa3;
+  --accent: #b8860b;
+  --accent-ink: #ffffff;
+  --correct: #178a5c;
+  --error: #d63a4c;
+  --hairline: rgba(27, 28, 42, 0.12);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

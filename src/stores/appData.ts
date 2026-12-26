@@ -32,5 +32,9 @@ export const useAppDataStore = defineStore("appData", () => {
     { deep: true },
   );
 
-  return { data, loaded, init };
+  function reset(): void {
+    data.value = structuredClone(DEFAULT_DATA);
+  }
+
+  return { data, loaded, init, reset };
 });
