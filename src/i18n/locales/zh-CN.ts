@@ -30,4 +30,15 @@ export default {
       paragraph: "英文段落",
     },
   },
+  endless: {
+    back: "返回",
+    wpm: "WPM",
+    accuracy: "准确率",
+    gate: "达标线 {wpm} WPM / {acc}%",
+    passed: "达标，解锁下一层",
+    failed: "未达标，再练一次",
+    again: "再来一段",
+    tip: "打完整段即结算，凭成绩解锁更高难度",
+    tiers: ["简单", "中等", "困难"],
+  },
 };
