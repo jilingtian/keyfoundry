@@ -67,10 +67,11 @@ export function generateSegment(
   wordList: string[],
   length: number,
   mixMasteredRatio: number,
+  seed?: number,
 ): string {
   if (unlocked.length === 0 || length <= 0) return "";
 
-  const rng = mulberry32(hashString(unlocked.join("") + "|" + JSON.stringify(keyStats)));
+  const rng = mulberry32(seed ?? hashString(unlocked.join("") + "|" + JSON.stringify(keyStats)));
   const typeable = filterWords(wordList, unlocked);
 
   // Word path: assemble typeable words (natural for word/sentence stages).
