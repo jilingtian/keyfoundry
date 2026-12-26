@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from "vue";
 import { usePracticeStore } from "@/stores/practice";
+import KeyboardMap from "@/components/KeyboardMap.vue";
 
 const emit = defineEmits<{ (e: "back"): void }>();
 
@@ -42,7 +43,7 @@ onBeforeUnmount(() => {
           {{ $t("practice.accuracy") }}
           <strong>{{ Math.round(practice.accuracy * 100) }}%</strong>
         </span>
-        <span class="stat combo">×{{ practice.combo }}</span>
+        <span class="stat combo"><span :key="practice.combo" class="combo-pop">×{{ practice.combo }}</span></span>
       </div>
     </header>
 
@@ -55,6 +56,8 @@ onBeforeUnmount(() => {
     <div class="hint">
       {{ $t("practice.unlockedCount", { count: practice.unlocked.length }) }}
     </div>
+
+    <KeyboardMap :unlocked="practice.unlocked" />
 
     <footer class="actions">
       <button class="ghost" @click="practice.retrySet()">{{ $t("practice.retry") }}</button>
@@ -136,6 +139,37 @@ onBeforeUnmount(() => {
 .ch.current.miss {
   color: var(--error);
   border-bottom-color: var(--error);
+  animation: shake 0.18s ease;
+}
+
+.combo-pop {
+  display: inline-block;
+  animation: pop 0.22s ease;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .hint {

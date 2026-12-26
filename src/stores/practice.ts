@@ -7,6 +7,7 @@ import { filterWords, generateSegment } from "@/engine/contentGenerator";
 import { HOME_ROW } from "@/engine/types";
 import type { KeyStats, SessionResult } from "@/engine/types";
 import { useAppDataStore } from "@/stores/appData";
+import { playHit, playMiss, playUnlock } from "@/lib/sounds";
 
 type Stage = "home" | "combo" | "word" | "sentence" | "paragraph";
 
@@ -159,6 +160,8 @@ export const usePracticeStore = defineStore("practice", () => {
     if (!result) return;
     e.preventDefault();
     lastWasMiss.value = !result.correct;
+    if (result.correct) playHit();
+    else playMiss();
     syncState();
     if (state.value && state.value.index >= target.value.length) finalize();
   }
@@ -195,13 +198,17 @@ export const usePracticeStore = defineStore("practice", () => {
     const stat = appData.data.keyStats[frontier];
     if (!stat || !isKeyMastered(stat)) return;
     const next = nextUnlockKey(unlocked.value);
-    if (next) appData.data.progress.unlocked.push(next);
+    if (next) {
+      appData.data.progress.unlocked.push(next);
+      playUnlock();
+    }
   }
 
   function skipKey(): void {
     const next = nextUnlockKey(unlocked.value);
     if (next) {
       appData.data.progress.unlocked.push(next);
+      playUnlock();
       startSegment();
     }
   }
