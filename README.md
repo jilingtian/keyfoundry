@@ -2,7 +2,16 @@
 
 一款**免费、开源（MIT）、零联网、零埋点**的盲打学习桌面应用，面向从零开始的用户。从基准键起步，按表现**自适应解锁新键**，一路练到英文段落与中文整段测速。支持 Windows 与 macOS。中文界面里叫「键坊」。
 
-[English](README.en.md) · [隐私政策](docs/privacy-policy.md) · [EULA](docs/eula.md)
+[English](README.en.md) · [官网](https://jilingtian.github.io/keyfoundry/) · [Wiki](https://github.com/jilingtian/keyfoundry/wiki) · [隐私政策](docs/privacy-policy.md) · [EULA](docs/eula.md)
+
+## 安装
+
+```bash
+# macOS（Homebrew）
+brew install --cask jilingtian/tap/keyfoundry
+```
+
+或到 [Releases](https://github.com/jilingtian/keyfoundry/releases/latest) 下载：macOS universal DMG（Intel + Apple Silicon，已公证）/ Windows x64 安装包。Mac App Store 版审核中。
 
 ## 特性
 
@@ -55,8 +64,8 @@ src/
 
 ## 路线图
 
-- **v0.1.0（已发布）**：练习 / 无尽 / 中文测速 / 征服地图 / 进度面板 / 设置，中英双语。[GitHub Release](https://github.com/jilingtian/keyfoundry/releases/latest) 提供已公证的 macOS DMG；Mac App Store 版已提交上传，等待审核。
-- **进行中**：CI（测试 + 构建）、Windows 安装包、macOS universal DMG。
+- **v0.1.0（已发布）**：练习 / 无尽 / 中文测速 / 征服地图 / 进度面板 / 设置，中英双语。macOS universal DMG（已公证）+ Windows 安装包见 [Releases](https://github.com/jilingtian/keyfoundry/releases/latest)；Homebrew cask 已上架；Mac App Store 版等待审核。
+- **已完成基建**：CI（测试 + Windows 构建）、官网落地页、Wiki、Homebrew tap。
 - **后续**：数字键与符号教学、多用户档案、中文打字增强、崩溃报告（opt-in）。
 
 ## 发布

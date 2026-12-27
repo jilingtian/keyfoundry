@@ -5,7 +5,16 @@ for people starting from absolute zero. Begin on the home row, unlock new keys
 as your accuracy and speed improve, and progress from key combos to words,
 sentences, English paragraphs and Chinese speed tests. Windows and macOS.
 
-[中文](README.md) · [Privacy Policy](docs/privacy-policy.md) · [EULA](docs/eula.md)
+[中文](README.md) · [Website](https://jilingtian.github.io/keyfoundry/) · [Wiki](https://github.com/jilingtian/keyfoundry/wiki) · [Privacy Policy](docs/privacy-policy.md) · [EULA](docs/eula.md)
+
+## Install
+
+```bash
+# macOS (Homebrew)
+brew install --cask jilingtian/tap/keyfoundry
+```
+
+Or grab installers from [Releases](https://github.com/jilingtian/keyfoundry/releases/latest): universal macOS DMG (Intel + Apple Silicon, notarised) / Windows x64 setup. Mac App Store version under review.
 
 ## Features
 
@@ -75,10 +84,11 @@ src/
 ## Roadmap
 
 - **v0.1.0 (released)** — practice / endless / Chinese speed test / conquest map /
-  progress / settings, Chinese + English UI. Notarised macOS DMG on
-  [GitHub Releases](https://github.com/jilingtian/keyfoundry/releases/latest);
-  Mac App Store build uploaded, awaiting review.
-- **In progress** — CI (tests + builds), Windows installer, universal macOS DMG.
+  progress / settings, Chinese + English UI. Notarised universal macOS DMG and
+  Windows installer on [GitHub Releases](https://github.com/jilingtian/keyfoundry/releases/latest);
+  Homebrew cask available; Mac App Store build under review.
+- **Infrastructure done** — CI (tests + Windows builds), website landing page,
+  wiki, Homebrew tap.
 - **Later** — digits and symbol lessons, multiple user profiles, richer Chinese
   typing, opt-in crash reports.
 
