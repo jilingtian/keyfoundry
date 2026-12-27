@@ -41,9 +41,12 @@ PROFILE="$(profile_path)" || {
 echo "==> 描述文件：$PROFILE"
 
 echo "==> 构建（前端 + Rust，不签名）"
-APPLE_SIGNING_IDENTITY="-" npm run tauri build -- --bundles app
+# App Store 要求：部署目标低于 12.0 的包必须同时含 arm64 与 x86_64（Intel Mac）。
+# 因此这里固定构建 universal 二进制（需 rustup target add x86_64-apple-darwin）。
+TARGET="universal-apple-darwin"
+APPLE_SIGNING_IDENTITY="-" npm run tauri build -- --target "$TARGET" --bundles app
 
-SRC="$ROOT/src-tauri/target/release/bundle/macos/$APP_NAME.app"
+SRC="$ROOT/src-tauri/target/$TARGET/release/bundle/macos/$APP_NAME.app"
 [ -d "$SRC" ] || { echo "构建产物不存在：$SRC" >&2; exit 1; }
 
 rm -rf "$OUT"
