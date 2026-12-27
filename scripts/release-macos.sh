@@ -214,21 +214,25 @@ if [ "$CHANNEL" = "direct" ]; then
   ZIP_PATH="$(mktemp -t keyfoundry-notarize).zip"
   ditto -c -k --keepParent "$APP_PATH" "$ZIP_PATH"
 
+  # Build the auth arguments once, reused for every submission below.
+  # The app-specific password must never appear in argv (visible via ps):
+  # store it in the keychain as a notarytool profile and pass only the
+  # profile name. The profile is deleted on exit.
+  NOTARY_PROFILE="keyfoundry-notary-$$"
   if [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ]; then
-    xcrun notarytool submit "$ZIP_PATH" \
-      --key "$APPLE_API_KEY_PATH" \
-      --key-id "$APPLE_API_KEY" \
-      --issuer "$APPLE_API_ISSUER" \
-      --wait
+    NOTARY_AUTH=(--key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER")
   elif [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_PASSWORD:-}" ]; then
-    xcrun notarytool submit "$ZIP_PATH" \
+    xcrun notarytool store-credentials "$NOTARY_PROFILE" \
       --apple-id "$APPLE_ID" \
       --password "$APPLE_PASSWORD" \
-      --team-id "$TEAM_ID" \
-      --wait
+      --team-id "$TEAM_ID" >/dev/null
+    trap 'xcrun notarytool delete-credentials "$NOTARY_PROFILE" >/dev/null 2>&1 || true; cp "$CONF.backup.$$" "$CONF" 2>/dev/null || true; rm -f "$CONF.backup.$$"; cleanup; rm -f "${CERT_PATH:-}"' EXIT
+    NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
   else
     die "no notary credentials: set APPLE_API_KEY + APPLE_API_ISSUER, or APPLE_ID + APPLE_PASSWORD"
   fi
+
+  xcrun notarytool submit "$ZIP_PATH" "${NOTARY_AUTH[@]}" --wait
 
   log "Stapling the ticket"
   xcrun stapler staple "$APP_PATH"
@@ -240,19 +244,7 @@ if [ "$CHANNEL" = "direct" ]; then
   # "Record not found". notarytool accepts .dmg directly.
   for DMG in "$BUNDLE_DIR"/dmg/*.dmg; do
     [ -f "$DMG" ] || continue
-    if [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ]; then
-      xcrun notarytool submit "$DMG" \
-        --key "$APPLE_API_KEY_PATH" \
-        --key-id "$APPLE_API_KEY" \
-        --issuer "$APPLE_API_ISSUER" \
-        --wait
-    else
-      xcrun notarytool submit "$DMG" \
-        --apple-id "$APPLE_ID" \
-        --password "$APPLE_PASSWORD" \
-        --team-id "$TEAM_ID" \
-        --wait
-    fi
+    xcrun notarytool submit "$DMG" "${NOTARY_AUTH[@]}" --wait
     xcrun stapler staple "$DMG"
     xcrun stapler validate "$DMG"
   done
