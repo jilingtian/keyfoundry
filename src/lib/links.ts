@@ -14,8 +14,8 @@ export const APP_LINKS = {
    * view then only offers the email option. Fill in whichever platform(s)
    * you actually use; the view renders a link for each non-empty entry.
    */
+  koFi: "https://ko-fi.com/jilingtian",
   afdian: "https://ifdian.net/a/jilingtian",
-  buyMeACoffee: "",
 } as const;
 
 /** Subject line used when opening the user's mail client. */

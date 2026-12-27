@@ -12,15 +12,15 @@ const qrMissing = ref(false);
 const FEEDBACK_EMAIL = APP_LINKS.email;
 
 interface Platform {
-  key: "afdian" | "buyMeACoffee";
+  key: "koFi" | "afdian";
   label: string;
   url: string;
 }
 
 // Only offer platforms that actually have a URL configured.
 const ALL_PLATFORMS: Platform[] = [
+  { key: "koFi", label: "Ko-fi", url: APP_LINKS.koFi },
   { key: "afdian", label: "爱发电", url: APP_LINKS.afdian },
-  { key: "buyMeACoffee", label: "Buy Me a Coffee", url: APP_LINKS.buyMeACoffee },
 ];
 const PLATFORMS = ALL_PLATFORMS.filter((p) => Boolean(p.url));
 

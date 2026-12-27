@@ -36,7 +36,7 @@
 ## File Structure
 
 ```
-typing-tutor/
+keyfoundry/
   package.json  vite.config.ts  index.html  tsconfig.json
   src/
     main.ts  App.vue
@@ -73,7 +73,7 @@ typing-tutor/
 - Produces: 可运行的空 Tauri 应用；`npm run tauri dev` 出窗口；`npm test` 跑 Vitest。
 
 - [x] **Step 1: 初始化 Tauri v2 + Vue3 + TS 项目**
-  在 `/Users/xiaotian/workspace/claude/typing-tutor/`（已含 `docs/`，保留）内用 create-tauri-app 的 vue-ts 模板初始化；若模板要求空目录，则先在临时目录生成再合并，保留 `docs/`。初始化 git 仓库。
+  在 `/Users/xiaotian/workspace/claude/keyfoundry/`（已含 `docs/`，保留）内用 create-tauri-app 的 vue-ts 模板初始化；若模板要求空目录，则先在临时目录生成再合并，保留 `docs/`。初始化 git 仓库。
 
 - [x] **Step 2: 安装 Tauri 插件与前端依赖**
   ```bash

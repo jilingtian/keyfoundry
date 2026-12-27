@@ -6,7 +6,7 @@ import sys, os, stat
 W, H = 2560, 1600
 SHOT_H = 1300
 RADIUS = 26
-OUT_DIR = os.path.expanduser("~/workspace/claude/typing-tutor/docs/appstore/screenshots")
+OUT_DIR = os.path.expanduser("~/workspace/claude/keyfoundry/docs/appstore/screenshots")
 
 def gradient(size, top, bottom):
     img = Image.new("RGB", size, top)

@@ -90,7 +90,7 @@ export async function flush(): Promise<void> {
 
 export async function exportData(data: AppData): Promise<void> {
   const path = await saveDialog({
-    defaultPath: "typing-tutor-progress.json",
+    defaultPath: "keyfoundry-progress.json",
     filters: [{ name: "JSON", extensions: ["json"] }],
   });
   if (!path) return;

@@ -2,7 +2,15 @@
 
 一款**免费、开源（MIT）、零联网、零埋点**的盲打学习桌面应用，面向从零开始的用户。从基准键起步，按表现**自适应解锁新键**，一路练到英文段落与中文整段测速。支持 Windows 与 macOS。中文界面里叫「键坊」。
 
-[English](README.en.md) · [官网](https://jilingtian.github.io/keyfoundry/) · [Wiki](https://github.com/jilingtian/keyfoundry/wiki) · [隐私政策](docs/privacy-policy.md) · [EULA](docs/eula.md)
+[English](README.en.md) · [官网](https://www.jilingtian.cn/keyfoundry/) · [Wiki](https://github.com/jilingtian/keyfoundry/wiki) · [隐私政策](docs/privacy-policy.md) · [EULA](docs/eula.md) · [☕ 在 Ko-fi 上支持作者](https://ko-fi.com/jilingtian)
+
+<!--
+  Mac App Store 徽章：应用仍在审核中，商店链接 https://apps.apple.com/app/id6852633828
+  现在打开是 404。过审当天取消下面的注释即可（同时删掉安装段里的「审核中」字样）。
+<a href="https://apps.apple.com/app/id6852633828"><img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-mac-app-store.svg" alt="Download on the Mac App Store" height="48"></a>
+-->
+
+![键坊的征服地图与逐键练习](docs/appstore/screenshots/02-practice.png)
 
 ## 安装
 
@@ -81,6 +89,12 @@ scripts/release-macos.sh appstore
 ```
 
 凭据通过环境变量提供（见 `docs/signing.md`），不写入仓库。
+
+## 支持作者
+
+KeyFoundry 完全免费、无广告、无内购。如果它帮到了你，欢迎请作者喝杯咖啡——打赏将用于持续的开发与维护：
+
+[☕ 在 Ko-fi 上支持作者](https://ko-fi.com/jilingtian)
 
 ## 许可
 

@@ -23,7 +23,7 @@ describe("outbound links", () => {
 
   it("leaves donation platforms empty until they are configured", () => {
     // An empty platform must not become a dead button in the donate view.
-    for (const url of [APP_LINKS.afdian, APP_LINKS.buyMeACoffee]) {
+    for (const url of [APP_LINKS.koFi, APP_LINKS.afdian]) {
       expect(url === "" || /^https:\/\//.test(url)).toBe(true);
     }
   });

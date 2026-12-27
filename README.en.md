@@ -5,7 +5,15 @@ for people starting from absolute zero. Begin on the home row, unlock new keys
 as your accuracy and speed improve, and progress from key combos to words,
 sentences, English paragraphs and Chinese speed tests. Windows and macOS.
 
-[中文](README.md) · [Website](https://jilingtian.github.io/keyfoundry/) · [Wiki](https://github.com/jilingtian/keyfoundry/wiki) · [Privacy Policy](docs/privacy-policy.md) · [EULA](docs/eula.md)
+[中文](README.md) · [Website](https://www.jilingtian.cn/keyfoundry/) · [Wiki](https://github.com/jilingtian/keyfoundry/wiki) · [Privacy Policy](docs/privacy-policy.md) · [EULA](docs/eula.md) · [☕ Support on Ko-fi](https://ko-fi.com/jilingtian)
+
+<!--
+  Mac App Store badge: the app is still under review and https://apps.apple.com/app/id6852633828
+  currently 404s. Uncomment the line below on approval day (and drop "under review" from Install).
+<a href="https://apps.apple.com/app/id6852633828"><img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-mac-app-store.svg" alt="Download on the Mac App Store" height="48"></a>
+-->
+
+![KeyFoundry's conquest map and per-key practice](docs/appstore/screenshots/02-practice.png)
 
 ## Install
 
@@ -106,6 +114,14 @@ scripts/release-macos.sh appstore
 
 Credentials are supplied through environment variables (see `docs/signing.md`)
 and are never committed.
+
+## Support
+
+KeyFoundry is completely free, with no ads and no in-app purchases. If it helps
+you, you're welcome to buy the author a coffee — donations go toward ongoing
+development and maintenance:
+
+[☕ Support on Ko-fi](https://ko-fi.com/jilingtian)
 
 ## License
 
