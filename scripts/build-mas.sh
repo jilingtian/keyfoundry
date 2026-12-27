@@ -61,10 +61,15 @@ mkdir -p "$OUT"
 cp -R "$SRC" "$OUT/"
 APP="$OUT/$APP_NAME.app"
 
-# ASC 要求每次上传的 CFBundleVersion 严格递增（同一营销版本下重传也要）。
-# 默认取版本号本身；重传时用 MAS_BUILD_NUMBER 覆盖，如 0.1.0.1。
+# ASC 要求每次上传的 CFBundleVersion 严格递增（同一营销版本下重传也要），
+# 且 macOS 限定最多三段非负整数（0.1.0.1 会被拒，90257）。
+# 默认取版本号本身；重传时用 MAS_BUILD_NUMBER 覆盖，如 0.1.1、0.1.2。
 # 在签名之前改，签名封装才覆盖修改后的 Info.plist。
 BUILD_NUMBER="${MAS_BUILD_NUMBER:-$(plutil -extract CFBundleShortVersionString raw -o - "$APP/Contents/Info.plist")}"
+if ! [[ "$BUILD_NUMBER" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+  echo "MAS_BUILD_NUMBER 必须是至多三段非负整数（如 0.1.1），当前：$BUILD_NUMBER" >&2
+  exit 1
+fi
 plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$APP/Contents/Info.plist"
 echo "==> CFBundleVersion = $BUILD_NUMBER"
 
