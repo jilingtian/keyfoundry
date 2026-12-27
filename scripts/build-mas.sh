@@ -12,6 +12,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+# MAS 通道绝不公证（公证是 Developer ID 直发的要求）。.env.release 若带着
+# direct 通道的 APPLE_ID/APPLE_PASSWORD/APPLE_TEAM_ID，Tauri 会自动触发
+# 公证并因 Apple Distribution 签名无 secure timestamp 而失败，这里显式屏蔽。
+[ -f .env.release ] && { set -a; . ./.env.release; set +a; }
+unset APPLE_PASSWORD APPLE_TEAM_ID APPLE_API_KEY APPLE_API_ISSUER
+export APPLE_SIGNING_IDENTITY="-"
+
 APP_NAME="键坊"
 BUNDLE_ID="com.yang.keyfoundry"
 APP_SIGN_ID="${APP_SIGN_ID:-Apple Distribution: Shuan Yang (85NR95A2JL)}"
