@@ -33,3 +33,6 @@ private_keys/
 *.njsproj
 *.sln
 *.sw?
+
+# Python cache
+__pycache__/
