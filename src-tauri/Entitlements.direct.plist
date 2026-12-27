@@ -4,19 +4,29 @@
   <dict>
     <!-- Entitlements for the Developer ID direct-distribution channel.
 
-         The App Sandbox is deliberately absent here: that entitlement can
-         only be granted by a provisioning profile, and a Developer ID build
-         signed with it (but without a profile) passes codesign --verify and
-         then fails to launch with "Launchd job spawn failed".
+         This file is intentionally EMPTY of entitlements. A Developer ID
+         build carries no provisioning profile, so it must not claim any
+         entitlement that only a profile can grant:
+
+           com.apple.security.app-sandbox          - needs a profile
+           com.apple.application-identifier        - needs a profile
+           com.apple.developer.team-identifier     - needs a profile
+
+         Signing a Developer ID build with any of those produces a bundle
+         that passes codesign verification and then dies on first launch
+         with "Launchd job spawn failed". That is exactly what happens if
+         the sandbox entitlement is left in place, and it also happens if
+         only the team identifier is present.
 
          The App Store build uses Entitlements.plist, which does enable the
-         sandbox and therefore requires a Mac App Store Connect profile.
+         sandbox and carries the app/team identifiers, because it is signed
+         together with a Mac App Store Connect profile.
+
+         Note: do not write double hyphens inside XML comments. AMFI's plist
+         parser rejects them ("AMFIUnserializeXML: syntax error"), while
+         plutil -lint accepts them, so the failure only shows up at signing
+         time.
 
          See docs/signing.md. -->
-    <key>com.apple.application-identifier</key>
-    <string>85NR95A2JL.com.yang.keyfoundry</string>
-
-    <key>com.apple.developer.team-identifier</key>
-    <string>85NR95A2JL</string>
   </dict>
 </plist>

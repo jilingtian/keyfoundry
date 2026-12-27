@@ -7,6 +7,9 @@
 #   appstore  - Apple Distribution (Mac App Store) profile, packaged as .pkg
 #   direct    - Developer ID Application, notarized + stapled .app/.dmg
 #
+# The appstore channel is implemented by scripts/build-mas.sh and this script
+# delegates to it; the direct channel is handled below.
+#
 # Credentials are read from the environment (never hardcoded here):
 #
 #   APPLE_SIGNING_IDENTITY   keychain identity name, e.g.
@@ -24,7 +27,7 @@
 #
 # Usage:
 #   scripts/release-macos.sh direct
-#   scripts/release-macos.sh appstore
+#   scripts/release-macos.sh appstore [--upload]
 #
 set -euo pipefail
 
@@ -54,7 +57,21 @@ case "$CHANNEL" in
     require_env APPLE_SIGNING_IDENTITY
     ;;
   appstore)
-    require_env APPLE_SIGNING_IDENTITY APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH
+    # The Mac App Store channel has its own script, with its own credential
+    # names (ASC_API_KEY / ASC_API_ISSUER, APPLE_ID / APPLE_APP_PASSWORD) and
+    # its own signing requirements. It is handled entirely by build-mas.sh,
+    # so hand over to it right away instead of duplicating that logic here.
+    #
+    #   - the .app must be signed with "Apple Distribution" and carry the
+    #     Mac App Store Connect provisioning profile (the sandbox entitlement
+    #     cannot be granted without one);
+    #   - the .pkg must be signed with "3rd Party Mac Developer Installer",
+    #     not with the app certificate.
+    #
+    # "$@" keeps a trailing --upload flag working.
+    log "Delegating to scripts/build-mas.sh"
+    shift
+    exec "$ROOT/scripts/build-mas.sh" "$@"
     ;;
   *)
     die "unknown channel '$CHANNEL' (expected: direct | appstore)"
@@ -85,24 +102,32 @@ if [ -n "${APPLE_CERTIFICATE:-}" ]; then
   security import "$CERT_PATH" -k "$TMP_KEYCHAIN" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
   security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$TMP_KEYCHAIN"
   rm -f "$CERT_PATH"
-  trap 'cleanup; rm -f "$CERT_PATH"' EXIT
+  trap 'cleanup; rm -f "${CERT_PATH:-}"' EXIT
 fi
 
 log "Available signing identities"
 security find-identity -v -p codesigning
 
 # -------------------------------------------------------------------- build
-# The App Sandbox entitlement can only be granted by a provisioning profile.
-# A sandboxed build signed WITHOUT a profile verifies fine but cannot launch
-# ("Launchd job spawn failed"), so the two channels differ:
+# These entitlements can only be granted by a provisioning profile:
+#
+#   com.apple.security.app-sandbox
+#   com.apple.security.files.user-selected.read-write
+#   com.apple.application-identifier
+#   com.apple.developer.team-identifier
+#
+# A build signed with any of them but WITHOUT a profile verifies fine and
+# then cannot launch ("Launchd job spawn failed"), so the two channels differ:
 #
 #   appstore - keeps the sandbox entitlements, needs a .provisionprofile
-#   direct   - Developer ID distribution; the sandbox is not required for
-#              notarisation and cannot be granted without a profile
+#   direct   - Developer ID distribution; none of those entitlements can be
+#              granted without a profile, and none are needed for
+#              notarisation
 #
-# The direct channel therefore needs a sandbox-free entitlements file. Rather
-# than silently editing tauri.conf.json, it looks for an explicit opt-in
-# file (src-tauri/Entitlements.direct.plist) and refuses to run without one.
+# The direct channel therefore needs an entitlement-free entitlements file.
+# Rather than silently editing tauri.conf.json, it looks for an explicit
+# opt-in file (src-tauri/Entitlements.direct.plist) and refuses to run
+# without one.
 CONF="src-tauri/tauri.conf.json"
 DIRECT_ENTITLEMENTS="src-tauri/Entitlements.direct.plist"
 BASE_ENTITLEMENTS="src-tauri/Entitlements.plist"
@@ -113,28 +138,33 @@ if [ "$CHANNEL" = "direct" ]; then
   if [ ! -f "$DIRECT_ENTITLEMENTS" ]; then
     cat >&2 <<EOF
 
-error: the direct channel needs a sandbox-free entitlements file.
+error: the direct channel needs an entitlement-free entitlements file.
 
-  The App Sandbox entitlement can only be granted by a provisioning profile.
-  A build signed with it but without a profile verifies cleanly and then
-  fails to launch.
+  These entitlements can only be granted by a provisioning profile. A build
+  signed with any of them but without a profile verifies cleanly and then
+  fails to launch with "Launchd job spawn failed":
 
-  Create $DIRECT_ENTITLEMENTS from $BASE_ENTITLEMENTS by removing these keys:
       com.apple.security.app-sandbox
       com.apple.security.files.user-selected.read-write
+      com.apple.application-identifier
+      com.apple.developer.team-identifier
 
-  and point the build at it, e.g. by adding to tauri.conf.json:
+  Create $DIRECT_ENTITLEMENTS as an empty <dict/> and point the build at it,
+  e.g. by adding to tauri.conf.json:
       "bundle": { "macOS": { "entitlements": "./Entitlements.direct.plist" } }
 
   Alternatively, use the App Store channel:
-      scripts/release-macos.sh appstore
+      scripts/build-mas.sh
 
 EOF
     die "missing $DIRECT_ENTITLEMENTS"
   fi
 
   cp "$CONF" "$CONF.backup.$$"
-  trap 'cp "$CONF.backup.$$" "$CONF"; rm -f "$CONF.backup.$$"; cleanup; rm -f "$CERT_PATH"' EXIT
+  # Restore the config on exit, but only if the backup still exists: the
+  # normal path removes it right after the build, and a second `cp` of a
+  # missing file would abort the script under `set -e`.
+  trap '[ -f "$CONF.backup.$$" ] && cp "$CONF.backup.$$" "$CONF"; rm -f "$CONF.backup.$$"; cleanup; rm -f "${CERT_PATH:-}"' EXIT
   python3 - "$CONF" "$DIRECT_ENTITLEMENTS" <<'PY'
 import json, sys
 conf_path, entitlements_path = sys.argv[1], sys.argv[2]
@@ -147,9 +177,6 @@ PY
   npm run tauri build -- --bundles app,dmg
   cp "$CONF.backup.$$" "$CONF"
   rm -f "$CONF.backup.$$"
-else
-  log "Building Mac App Store .app (Apple Distribution, App Sandbox)"
-  npm run tauri build -- --bundles app
 fi
 
 BUNDLE_DIR="src-tauri/target/release/bundle"
@@ -166,17 +193,19 @@ codesign --display --entitlements - "$APP_PATH" 2>/dev/null || true
 
 # A sandboxed build without a provisioning profile signs fine but cannot
 # launch. Catch that here rather than shipping a bundle that dies on first run.
+#
+# Note: this check only makes sense for the direct channel. An App Store
+# build is sandboxed, and a sandboxed app needs a container that only exists
+# once the app has been installed from the App Store - launching it from the
+# build directory always fails with "Launchd job spawn failed".
 log "Verifying the app launches"
-if open "$APP_PATH" 2>/dev/null; then
-  sleep 5
-  if pgrep -f "$APP_NAME.app/Contents/MacOS" >/dev/null 2>&1; then
-    echo "launch OK"
-    pkill -f "$APP_NAME.app/Contents/MacOS" 2>/dev/null || true
-  else
-    die "the app signed and verified but exited immediately on launch"
-  fi
+LAUNCH_OUT="$(open "$APP_PATH" 2>&1)" || die "could not launch $APP_PATH: $LAUNCH_OUT"
+sleep 5
+if pgrep -f "$APP_NAME.app/Contents/MacOS" >/dev/null 2>&1; then
+  echo "launch OK"
+  pkill -f "$APP_NAME.app/Contents/MacOS" 2>/dev/null || true
 else
-  die "could not launch $APP_PATH (sandbox entitlements without a provisioning profile?)"
+  die "the app signed and verified but exited immediately on launch"
 fi
 
 # --------------------------------------------------------------- notarize
@@ -204,28 +233,6 @@ if [ "$CHANNEL" = "direct" ]; then
   xcrun stapler staple "$APP_PATH"
   xcrun stapler validate "$APP_PATH"
   rm -f "$ZIP_PATH"
-fi
-
-# --------------------------------------------------------------- app store
-if [ "$CHANNEL" = "appstore" ]; then
-  log "Building signed .pkg"
-  PKG_PATH="$ROOT/$APP_NAME.pkg"
-  xcrun productbuild \
-    --sign "$APPLE_SIGNING_IDENTITY" \
-    --component "$APP_PATH" \
-    /Applications \
-    "$PKG_PATH"
-
-  log "Validating the .pkg"
-  pkgutil --check-signature "$PKG_PATH" | grep -E "Status|Identifier" || true
-
-  log "Upload with:"
-  cat <<EOF
-  xcrun altool --upload-app --type macos --file "$PKG_PATH" \\
-    --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
-
-  Or upload Transporter.app using the same .pkg.
-EOF
 fi
 
 log "Done."
