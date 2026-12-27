@@ -232,6 +232,15 @@ if [ "$CHANNEL" = "direct" ]; then
   log "Stapling the ticket"
   xcrun stapler staple "$APP_PATH"
   xcrun stapler validate "$APP_PATH"
+
+  # The .dmg needs its own staple: Gatekeeper checks the container the user
+  # actually downloads, and an unstapled dmg is rejected offline even when
+  # the .app inside carries a ticket.
+  for DMG in "$BUNDLE_DIR"/dmg/*.dmg; do
+    [ -f "$DMG" ] || continue
+    xcrun stapler staple "$DMG"
+    xcrun stapler validate "$DMG"
+  done
   rm -f "$ZIP_PATH"
 fi
 
