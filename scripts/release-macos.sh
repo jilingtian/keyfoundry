@@ -224,6 +224,7 @@ if [ "$CHANNEL" = "direct" ]; then
     xcrun notarytool submit "$ZIP_PATH" \
       --apple-id "$APPLE_ID" \
       --password "$APPLE_PASSWORD" \
+      --team-id "$TEAM_ID" \
       --wait
   else
     die "no notary credentials: set APPLE_API_KEY + APPLE_API_ISSUER, or APPLE_ID + APPLE_PASSWORD"
