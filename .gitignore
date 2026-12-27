@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Release secrets (Apple signing / notarization credentials)
+.env.release
+private_keys/
+*.provisionprofile
+*.p12
+*.p8
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

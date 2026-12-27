@@ -1,6 +1,8 @@
-# 零基础盲打（typing-tutor）
+# KeyFoundry
 
 一款**免费、开源（MIT）、零联网、零埋点**的盲打学习桌面应用，面向从零开始的用户。从基准键起步，按表现**自适应解锁新键**，一路练到英文段落与中文整段测速。支持 Windows 与 macOS。
+
+[English](README.en.md) · [隐私政策](docs/privacy-policy.md) · [EULA](docs/eula.md)
 
 ## 特性
 
@@ -11,6 +13,7 @@
 - **进度面板**：五级里程碑（基准键 → 全键盘 → 25 / 40 / 60 WPM）、距下一级百分比、预计还需天数、易错键、进步曲线、历史记录。
 - **街机爽感**：连击数、命中/错误/解锁音效、按键动画。
 - **休息提醒**、暗色模式（跟随系统 / 手动）、进度导出与重置、反馈与捐赠入口。
+- **中英双语界面**：默认跟随系统语言，可在设置中切换。
 - **完全离线**：练习内容全部打包，无后端、无账号、无上传。
 
 ## 技术栈
@@ -53,8 +56,23 @@ src/
 ## 路线图
 
 - **v1（当前）**：可演示单机版 —— 练习 / 无尽 / 中文测速 / 进度面板 / 设置。
-- **上架前**：打包签名（macOS 公证 + App Store、Windows 安装包）、隐私政策与 EULA、品牌名与图标、英文 UI、真实反馈/捐赠地址。
+- **上架准备（已完成）**：品牌名与图标、英文 UI 与语言切换、CSP、macOS 签名与公证脚本、隐私政策与 EULA。
+- **上架前待办**：填入真实反馈/捐赠地址（`src/lib/links.ts`）、上传 App Store。
 - **后续**：多用户档案、中文打字增强、崩溃报告（opt-in）。
+
+## 发布
+
+macOS 签名与公证的完整说明见 **[docs/signing.md](docs/signing.md)**。
+
+```bash
+# Developer ID 直发（签名 + 公证 + 装订）
+scripts/release-macos.sh direct
+
+# Mac App Store（Apple Distribution → .pkg）
+scripts/release-macos.sh appstore
+```
+
+凭据通过环境变量提供（见 `docs/signing.md`），不写入仓库。
 
 ## 许可
 
