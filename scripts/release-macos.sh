@@ -215,19 +215,26 @@ if [ "$CHANNEL" = "direct" ]; then
   ditto -c -k --keepParent "$APP_PATH" "$ZIP_PATH"
 
   # Build the auth arguments once, reused for every submission below.
-  # The app-specific password must never appear in argv (visible via ps):
-  # store it in the keychain as a notarytool profile and pass only the
-  # profile name. The profile is deleted on exit.
-  NOTARY_PROFILE="keyfoundry-notary-$$"
+  # No secret ever appears in this script's argv. In preference order:
+  #
+  #   1. API key            APPLE_API_KEY + APPLE_API_ISSUER (+ .p8 path)
+  #   2. Keychain profile   NOTARY_PROFILE, provisioned ONCE interactively:
+  #                           xcrun notarytool store-credentials keyfoundry \
+  #                             --apple-id you@example.com --team-id 85NR95A2JL
+  #                         (notarytool prompts for the app-specific password;
+  #                          nothing touches argv or shell history)
+  #   3. Env fallback       APPLE_ID + APPLE_PASSWORD — convenience for a
+  #      single-user machine. store-credentials necessarily takes the
+  #      password in argv (Apple's documented automation path; notarytool
+  #      has no stdin/file input). Revocable app-specific password, one
+  #      brief exposure per run. Avoid on shared/CI machines: use 1 or 2.
+  NOTARY_PROFILE="${NOTARY_PROFILE:-}"
   if [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ]; then
     NOTARY_AUTH=(--key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER")
+  elif [ -n "$NOTARY_PROFILE" ]; then
+    NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
   elif [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_PASSWORD:-}" ]; then
-    # Known tradeoff: store-credentials takes the password in argv (visible
-    # via ps for a moment). notarytool offers no stdin/file input for it;
-    # this is Apple's documented automation path. Acceptable here because
-    # it is an app-specific password (revocable, not the account password)
-    # on a single-user machine, and it happens exactly once per run.
-    # Prefer the API-key branch above on shared/CI machines.
+    NOTARY_PROFILE="keyfoundry-notary-$$"
     xcrun notarytool store-credentials "$NOTARY_PROFILE" \
       --apple-id "$APPLE_ID" \
       --password "$APPLE_PASSWORD" \
@@ -235,7 +242,7 @@ if [ "$CHANNEL" = "direct" ]; then
     trap 'xcrun notarytool delete-credentials "$NOTARY_PROFILE" >/dev/null 2>&1 || true; cp "$CONF.backup.$$" "$CONF" 2>/dev/null || true; rm -f "$CONF.backup.$$"; cleanup; rm -f "${CERT_PATH:-}"' EXIT
     NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
   else
-    die "no notary credentials: set APPLE_API_KEY + APPLE_API_ISSUER, or APPLE_ID + APPLE_PASSWORD"
+    die "no notary credentials: set APPLE_API_KEY + APPLE_API_ISSUER, or NOTARY_PROFILE, or APPLE_ID + APPLE_PASSWORD"
   fi
 
   xcrun notarytool submit "$ZIP_PATH" "${NOTARY_AUTH[@]}" --wait
