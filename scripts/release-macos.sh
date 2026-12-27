@@ -222,6 +222,12 @@ if [ "$CHANNEL" = "direct" ]; then
   if [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ]; then
     NOTARY_AUTH=(--key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER")
   elif [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_PASSWORD:-}" ]; then
+    # Known tradeoff: store-credentials takes the password in argv (visible
+    # via ps for a moment). notarytool offers no stdin/file input for it;
+    # this is Apple's documented automation path. Acceptable here because
+    # it is an app-specific password (revocable, not the account password)
+    # on a single-user machine, and it happens exactly once per run.
+    # Prefer the API-key branch above on shared/CI machines.
     xcrun notarytool store-credentials "$NOTARY_PROFILE" \
       --apple-id "$APPLE_ID" \
       --password "$APPLE_PASSWORD" \
