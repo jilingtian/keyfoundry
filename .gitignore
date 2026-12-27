@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# App Store build artifacts
+build/
+
 # Release secrets (Apple signing / notarization credentials)
 .env.release
 private_keys/

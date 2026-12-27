@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Build, sign and package KeyFoundry for the Mac App Store.
+#
+#   ./scripts/build-mas.sh            # build + sign + pkg
+#   ./scripts/build-mas.sh --upload   # ... and upload to App Store Connect
+#
+# Upload credentials (only needed for --upload), either:
+#   APPLE_ID + APPLE_APP_PASSWORD     app-specific password from appleid.apple.com
+#   or ASC_API_KEY / ASC_API_ISSUER + p8 key at ~/private_keys/AuthKey_<KEY>.p8
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+APP_NAME="KeyFoundry"
+BUNDLE_ID="com.yang.keyfoundry"
+APP_SIGN_ID="${APP_SIGN_ID:-Apple Distribution: Shuan Yang (85NR95A2JL)}"
+PKG_SIGN_ID="${PKG_SIGN_ID:-3rd Party Mac Developer Installer: Shuan Yang (85NR95A2JL)}"
+ENTITLEMENTS="$ROOT/src-tauri/Entitlements.plist"
+PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+OUT="$ROOT/build/mas"
+
+profile_path() {
+  local p
+  for p in "$PROFILE_DIR"/*.provisionprofile; do
+    if security cms -D -i "$p" 2>/dev/null | plutil -extract Entitlements.com.apple.application-identifier raw - 2>/dev/null | grep -q "\.$BUNDLE_ID$"; then
+      echo "$p"
+      return 0
+    fi
+  done
+  return 1
+}
+
+PROFILE="$(profile_path)" || {
+  echo "找不到 $BUNDLE_ID 的 Mac App Store 描述文件，请先在 developer.apple.com 生成并安装。" >&2
+  exit 1
+}
+echo "==> 描述文件：$PROFILE"
+
+echo "==> 构建（前端 + Rust，不签名）"
+APPLE_SIGNING_IDENTITY="-" npm run tauri build -- --bundles app
+
+SRC="$ROOT/src-tauri/target/release/bundle/macos/$APP_NAME.app"
+[ -d "$SRC" ] || { echo "构建产物不存在：$SRC" >&2; exit 1; }
+
+rm -rf "$OUT"
+mkdir -p "$OUT"
+cp -R "$SRC" "$OUT/"
+APP="$OUT/$APP_NAME.app"
+
+echo "==> 嵌入描述文件"
+cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"
+
+echo "==> 用 App Store 证书签名（无 hardened runtime）"
+codesign --force --sign "$APP_SIGN_ID" --entitlements "$ENTITLEMENTS" "$APP"
+codesign --verify --strict --verbose=2 "$APP"
+
+echo "==> 打 pkg 并用安装器证书签名"
+productbuild --component "$APP" /Applications --sign "$PKG_SIGN_ID" --timestamp=none "$OUT/$APP_NAME.pkg"
+pkgutil --check-signature "$OUT/$APP_NAME.pkg"
+
+echo "==> 完成：$OUT/$APP_NAME.pkg"
+
+if [[ "${1:-}" == "--upload" ]]; then
+  if [[ -n "${ASC_API_KEY:-}" && -n "${ASC_API_ISSUER:-}" ]]; then
+    AUTH=(--apiKey "$ASC_API_KEY" --apiIssuer "$ASC_API_ISSUER")
+  elif [[ -n "${APPLE_ID:-}" && -n "${APPLE_APP_PASSWORD:-}" ]]; then
+    AUTH=(-u "$APPLE_ID" -p "$APPLE_APP_PASSWORD")
+  else
+    echo "缺少上传凭据：设置 ASC_API_KEY/ASC_API_ISSUER 或 APPLE_ID/APPLE_APP_PASSWORD" >&2
+    exit 1
+  fi
+
+  echo "==> 校验"
+  xcrun altool --validate-app -f "$OUT/$APP_NAME.pkg" -t macos "${AUTH[@]}"
+  echo "==> 上传"
+  xcrun altool --upload-app -f "$OUT/$APP_NAME.pkg" -t macos "${AUTH[@]}"
+fi
