@@ -14,7 +14,7 @@ export const APP_LINKS = {
    * view then only offers the email option. Fill in whichever platform(s)
    * you actually use; the view renders a link for each non-empty entry.
    */
-  afdian: "",
+  afdian: "https://ifdian.net/a/jilingtian",
   buyMeACoffee: "",
 } as const;
 

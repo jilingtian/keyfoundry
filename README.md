@@ -57,7 +57,8 @@ src/
 
 - **v1（当前）**：可演示单机版 —— 练习 / 无尽 / 中文测速 / 进度面板 / 设置。
 - **上架准备（已完成）**：品牌名与图标、英文 UI 与语言切换、CSP、macOS 签名与公证脚本、隐私政策与 EULA、应用内捐赠页。
-- **上架前待办**：填入捐赠平台链接与二维码（`src/lib/links.ts`、`public/donate-qr.png`）、上传 App Store。
+- **捐赠入口（已完成）**：爱发电主页 https://ifdian.net/a/jilingtian ，链接在 `src/lib/links.ts`，收款二维码在 `public/donate-qr.png`。
+- **上架前待办**：上传 App Store。
 - **后续**：多用户档案、中文打字增强、崩溃报告（opt-in）。
 
 ## 发布
