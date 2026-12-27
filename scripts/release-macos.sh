@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build, sign and notarize KeyFoundry for macOS.
+# Build, sign and notarize 键坊 (KeyFoundry) for macOS.
 #
 # Two distribution channels are supported:
 #
@@ -34,7 +34,7 @@ cd "$ROOT"
 
 TEAM_ID="85NR95A2JL"
 BUNDLE_ID="com.yang.keyfoundry"
-APP_NAME="KeyFoundry"
+APP_NAME="键坊"
 
 log() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31merror: %s\033[0m\n' "$*" >&2; exit 1; }

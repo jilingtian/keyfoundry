@@ -67,8 +67,8 @@ scripts/release-macos.sh direct
 
 产物：
 
-- `src-tauri/target/release/bundle/macos/KeyFoundry.app`
-- `src-tauri/target/release/bundle/dmg/KeyFoundry_0.1.0_aarch64.dmg`
+- `src-tauri/target/release/bundle/macos/键坊.app`
+- `src-tauri/target/release/bundle/dmg/键坊_0.1.0_aarch64.dmg`
 
 ### Mac App Store
 
@@ -76,10 +76,10 @@ scripts/release-macos.sh direct
 scripts/release-macos.sh appstore
 ```
 
-产物：`KeyFoundry.pkg`（仓库根目录）。随后手动上传：
+产物：`键坊.pkg`（仓库根目录）。随后手动上传：
 
 ```bash
-xcrun altool --upload-app --type macos --file KeyFoundry.pkg \
+xcrun altool --upload-app --type macos --file 键坊.pkg \
   --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
 ```
 
@@ -148,15 +148,15 @@ provisioning profile 授予**，因此在本机尚未配置 profile 时，带该
 
 ```bash
 codesign --verify --deep --strict --verbose=2 \
-  src-tauri/target/release/bundle/macos/KeyFoundry.app
+  src-tauri/target/release/bundle/macos/键坊.app
 
 codesign --display --entitlements - \
-  src-tauri/target/release/bundle/macos/KeyFoundry.app
+  src-tauri/target/release/bundle/macos/键坊.app
 
 # 公证后验证装订状态
-xcrun stapler validate src-tauri/target/release/bundle/macos/KeyFoundry.app
+xcrun stapler validate src-tauri/target/release/bundle/macos/键坊.app
 spctl --assess --type execute --verbose=4 \
-  src-tauri/target/release/bundle/macos/KeyFoundry.app
+  src-tauri/target/release/bundle/macos/键坊.app
 ```
 
 ## 6. Windows 打包

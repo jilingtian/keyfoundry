@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "KeyFoundry",
+  "productName": "键坊",
   "version": "0.1.0",
   "identifier": "com.yang.keyfoundry",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "KeyFoundry",
+        "title": "键坊",
         "width": 960,
         "height": 720,
         "minWidth": 720,

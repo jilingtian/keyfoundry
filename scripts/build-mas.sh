@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build, sign and package KeyFoundry for the Mac App Store.
+# Build, sign and package 键坊 (KeyFoundry) for the Mac App Store.
 #
 #   ./scripts/build-mas.sh            # build + sign + pkg
 #   ./scripts/build-mas.sh --upload   # ... and upload to App Store Connect
@@ -12,7 +12,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-APP_NAME="KeyFoundry"
+APP_NAME="键坊"
 BUNDLE_ID="com.yang.keyfoundry"
 APP_SIGN_ID="${APP_SIGN_ID:-Apple Distribution: Shuan Yang (85NR95A2JL)}"
 PKG_SIGN_ID="${PKG_SIGN_ID:-3rd Party Mac Developer Installer: Shuan Yang (85NR95A2JL)}"
