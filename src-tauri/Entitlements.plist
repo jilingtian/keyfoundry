@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Required for App Store distribution. The app stores all of its data
+         locally and never reaches the network. -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+
+    <key>com.apple.application-identifier</key>
+    <string>85NR95A2JL.com.yang.keyfoundry</string>
+
+    <key>com.apple.developer.team-identifier</key>
+    <string>85NR95A2JL</string>
+  </dict>
+</plist>
