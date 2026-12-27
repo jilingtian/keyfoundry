@@ -48,10 +48,11 @@ KeyFoundry 不会收集、上传、共享或出售任何个人信息，
 
 KeyFoundry 不集成任何第三方服务、SDK 或数据处理方。
 
-应用内的「反馈问题」「支持作者」按钮会**用你的默认浏览器**打开外部链接
-（GitHub Issues、邮箱、捐赠页）。这些链接指向的网站由其各自运营方处理数据，
-其隐私政策独立于本应用。**只有在你主动点击这些按钮时**才会离开应用，
-应用本身不会自行发起任何外部连接。
+应用内的「反馈问题」按钮会**用你的默认浏览器**打开外部链接
+（GitHub Issues、邮箱）。「支持作者」是**应用内的页面**（不联网），只有当你在
+该页面主动点击捐赠平台链接时才会打开外部网站。这些链接指向的网站由其各自
+运营方处理数据，其隐私政策独立于本应用。**只有在你主动点击这些按钮时**才会
+离开应用，应用本身不会自行发起任何外部连接。
 
 ## 权限
 
@@ -117,10 +118,12 @@ JSON file via **Settings → Export progress**, and erase it completely via
 ## Third-party services
 
 KeyFoundry integrates no third-party services or SDKs. The "Report an issue"
-and "Support the author" buttons open external links (GitHub Issues, email,
-donation page) in your default browser. Those sites are operated by third
-parties with their own privacy policies, and are contacted **only when you
-click those buttons**. The app itself never initiates an external connection.
+buttons open external links (GitHub Issues, email) in your default browser.
+"Support the author" is an **in-app page** that makes no network requests;
+only if you actively click a donation platform link there does an external
+site open. Those sites are operated by third parties with their own privacy
+policies, and are contacted **only when you click those buttons**. The app
+itself never initiates an external connection.
 
 ## Permissions
 

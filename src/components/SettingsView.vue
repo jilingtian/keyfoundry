@@ -9,17 +9,16 @@ import { appLogDir } from "@tauri-apps/api/path";
 import { confirm } from "@tauri-apps/plugin-dialog";
 import type { ThemeMode } from "@/engine/types";
 import { LOCALES } from "@/i18n";
-import { APP_LINKS } from "@/lib/links";
+import { APP_LINKS, feedbackMailto } from "@/lib/links";
 
-const emit = defineEmits<{ (e: "back"): void }>();
+const emit = defineEmits<{ (e: "back"): void; (e: "navigate", view: string): void }>();
 
 const { t } = useI18n();
 const settings = useSettingsStore();
 const appData = useAppDataStore();
 
 const GITHUB_ISSUES_URL = APP_LINKS.issues;
-const FEEDBACK_EMAIL = APP_LINKS.email;
-const DONATE_URL = APP_LINKS.donate;
+const FEEDBACK_EMAIL = feedbackMailto();
 
 const THEME_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
   { value: "system", label: "themeSystem" },
@@ -170,7 +169,7 @@ function open(url: string): void {
         <button class="action" @click="open(FEEDBACK_EMAIL)">
           <span class="label">{{ $t("settings.email") }}</span>
         </button>
-        <button class="action" @click="open(DONATE_URL)">
+        <button class="action" @click="emit('navigate', 'donate')">
           <span class="label">{{ $t("settings.donate") }}</span>
         </button>
       </div>

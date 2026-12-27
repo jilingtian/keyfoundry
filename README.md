@@ -45,8 +45,8 @@ src/
     repository.ts    # tauri-plugin-store 封装：加载 / debounce 落盘 / 导出 / 重置
     corpus.ts        # 离线打包语料（英文词表 / 中文段落 / 无尽文章）
   stores/            # Pinia：appData（数据真源）· practice · endless · progress · settings
-  components/        # Vue 视图：Home · Practice · KeyboardMap · Endless · ChineseTest · Progress · Settings
-  i18n/              # vue-i18n，v1 简体中文，结构预留英文
+  components/        # Vue 视图：Home · Practice · KeyboardMap · Endless · ChineseTest · Progress · Settings · Donate
+  i18n/              # vue-i18n，简体中文 + English
 ```
 
 - **数据流**：`appData` store 持有唯一持久化数据真源，深监听变更 → `scheduleSave`（3 秒 debounce）→ plugin-store 落盘。
@@ -56,8 +56,8 @@ src/
 ## 路线图
 
 - **v1（当前）**：可演示单机版 —— 练习 / 无尽 / 中文测速 / 进度面板 / 设置。
-- **上架准备（已完成）**：品牌名与图标、英文 UI 与语言切换、CSP、macOS 签名与公证脚本、隐私政策与 EULA。
-- **上架前待办**：填入真实反馈/捐赠地址（`src/lib/links.ts`）、上传 App Store。
+- **上架准备（已完成）**：品牌名与图标、英文 UI 与语言切换、CSP、macOS 签名与公证脚本、隐私政策与 EULA、应用内捐赠页。
+- **上架前待办**：填入捐赠平台链接与二维码（`src/lib/links.ts`、`public/donate-qr.png`）、上传 App Store。
 - **后续**：多用户档案、中文打字增强、崩溃报告（opt-in）。
 
 ## 发布

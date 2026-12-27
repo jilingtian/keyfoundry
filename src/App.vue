@@ -6,6 +6,7 @@ import EndlessView from "@/components/EndlessView.vue";
 import ChineseTest from "@/components/ChineseTest.vue";
 import ProgressPanel from "@/components/ProgressPanel.vue";
 import SettingsView from "@/components/SettingsView.vue";
+import DonateView from "@/components/DonateView.vue";
 import { useAppDataStore } from "@/stores/appData";
 import { useSettingsStore } from "@/stores/settings";
 
@@ -40,7 +41,8 @@ onMounted(() => {
     <EndlessView v-else-if="view === 'endless'" @back="view = 'home'" />
     <ChineseTest v-else-if="view === 'chinese'" @back="view = 'home'" />
     <ProgressPanel v-else-if="view === 'progress'" @back="view = 'home'" />
-    <SettingsView v-else-if="view === 'settings'" @back="view = 'home'" />
+    <SettingsView v-else-if="view === 'settings'" @back="view = 'home'" @navigate="(v: string) => (view = v)" />
+    <DonateView v-else-if="view === 'donate'" @back="view = 'settings'" />
 
     <div v-if="settings.showReminder" class="modal-backdrop">
       <div class="modal" role="dialog" aria-modal="true">

@@ -61,7 +61,7 @@ src/
     repository.ts    # tauri-plugin-store wrapper: load / debounced save / export / reset
     corpus.ts        # bundled offline corpus (English words / Chinese passages / articles)
   stores/            # Pinia: appData (source of truth) · practice · endless · progress · settings
-  components/        # Vue views: Home · Practice · KeyboardMap · Endless · ChineseTest · Progress · Settings
+  components/        # Vue views: Home · Practice · KeyboardMap · Endless · ChineseTest · Progress · Settings · Donate
   i18n/              # vue-i18n: zh-CN + en-US
 ```
 
@@ -76,9 +76,10 @@ src/
 
 - **v1 (current)** — practice / endless / Chinese speed test / progress / settings.
 - **Release prep (done)** — brand name and icon, English UI with a language
-  switcher, CSP, macOS signing and notarisation scripts, privacy policy and EULA.
-- **Before publishing** — fill in the real feedback and donation addresses
-  (`src/lib/links.ts`), upload to the App Store.
+  switcher, CSP, macOS signing and notarisation scripts, privacy policy and EULA,
+  in-app donation page.
+- **Before publishing** — fill in the donation platform links and QR image
+  (`src/lib/links.ts`, `public/donate-qr.png`), upload to the App Store.
 - **Later** — multiple user profiles, richer Chinese typing, opt-in crash reports.
 
 ## Release
