@@ -1,0 +1,10 @@
+# Cloudflare Workers 静态资产部署：官网落地页
+# 部署：CLOUDFLARE_API_TOKEN=xxx npx wrangler deploy
+# 自定义域（如 keyfoundry.jilingtian.cn）在 Cloudflare 仪表盘
+# Workers → keyfoundry → Settings → Domains & Routes 添加，
+# 前提：jilingtian.cn 已作为 zone 加入 Cloudflare（当前 NS 在阿里云 DNS）。
+name = "keyfoundry"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./docs/site"
