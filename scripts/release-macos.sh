@@ -174,12 +174,13 @@ conf["bundle"]["macOS"]["entitlements"] = "./Entitlements.direct.plist"
 with open(conf_path, "w") as f:
     json.dump(conf, f, indent=2, ensure_ascii=False)
 PY
-  npm run tauri build -- --bundles app,dmg
+  # Universal binary: one DMG serves both Apple Silicon and Intel Macs.
+  npm run tauri build -- --target universal-apple-darwin --bundles app,dmg
   cp "$CONF.backup.$$" "$CONF"
   rm -f "$CONF.backup.$$"
 fi
 
-BUNDLE_DIR="src-tauri/target/release/bundle"
+BUNDLE_DIR="src-tauri/target/universal-apple-darwin/release/bundle"
 APP_PATH="$BUNDLE_DIR/macos/$APP_NAME.app"
 [ -d "$APP_PATH" ] || die "expected app bundle at $APP_PATH"
 

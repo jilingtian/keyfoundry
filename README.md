@@ -55,11 +55,9 @@ src/
 
 ## 路线图
 
-- **v1（当前）**：可演示单机版 —— 练习 / 无尽 / 中文测速 / 进度面板 / 设置。
-- **上架准备（已完成）**：品牌名与图标、英文 UI 与语言切换、CSP、macOS 签名与公证脚本、隐私政策与 EULA、应用内捐赠页。
-- **捐赠入口（已完成）**：爱发电主页 https://ifdian.net/a/jilingtian ，链接在 `src/lib/links.ts`，收款二维码在 `public/donate-qr.png`。
-- **上架前待办**：上传 App Store。
-- **后续**：多用户档案、中文打字增强、崩溃报告（opt-in）。
+- **v0.1.0（已发布）**：练习 / 无尽 / 中文测速 / 征服地图 / 进度面板 / 设置，中英双语。[GitHub Release](https://github.com/jilingtian/keyfoundry/releases/latest) 提供已公证的 macOS DMG；Mac App Store 版已提交上传，等待审核。
+- **进行中**：CI（测试 + 构建）、Windows 安装包、macOS universal DMG。
+- **后续**：数字键与符号教学、多用户档案、中文打字增强、崩溃报告（opt-in）。
 
 ## 发布
 

@@ -1,5 +1,7 @@
 # 零基础盲打自适应学习工具 — 实施计划
 
+> **状态：已于 2026-12-27 全部完成，见 commit 7151f65..1eccef2。**
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 做出一个可演示的单机版 Tauri 桌面应用：自适应加键的英文盲打练习 + 无尽测速 + 中文整段测速 + 征服地图/街机爽感 + 进度面板 + 本地记录。
@@ -70,23 +72,23 @@ typing-tutor/
 **Interfaces:**
 - Produces: 可运行的空 Tauri 应用；`npm run tauri dev` 出窗口；`npm test` 跑 Vitest。
 
-- [ ] **Step 1: 初始化 Tauri v2 + Vue3 + TS 项目**
+- [x] **Step 1: 初始化 Tauri v2 + Vue3 + TS 项目**
   在 `/Users/xiaotian/workspace/claude/typing-tutor/`（已含 `docs/`，保留）内用 create-tauri-app 的 vue-ts 模板初始化；若模板要求空目录，则先在临时目录生成再合并，保留 `docs/`。初始化 git 仓库。
 
-- [ ] **Step 2: 安装 Tauri 插件与前端依赖**
+- [x] **Step 2: 安装 Tauri 插件与前端依赖**
   ```bash
   npm install pinia vue-i18n
   npm install -D vitest @vue/test-utils jsdom
   npm run tauri add store opener log dialog fs single-instance
   ```
 
-- [ ] **Step 3: 配置 Vitest 与路径别名**
+- [x] **Step 3: 配置 Vitest 与路径别名**
   在 `vite.config.ts` 配 `@ -> src`；`vitest` 环境 `jsdom`；`tests/setup.ts` 留空桩。
 
-- [ ] **Step 4: 验证运行**
+- [x] **Step 4: 验证运行**
   Run: `npm run tauri dev`（预期：出窗口）→ `npm test`（预期：0 tests, pass）。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "chore: scaffold Tauri v2 + Vue 3 + TS app with plugins"
   ```
@@ -118,7 +120,7 @@ typing-tutor/
     ```
   - 存储实现依赖注入：`repository.ts` 暴露 `initRepository(store: Store)` 以便测试用内存 fake 替换真实 store。
 
-- [ ] **Step 1: 写失败测试（默认数据 + save/load 往返）**
+- [x] **Step 1: 写失败测试（默认数据 + save/load 往返）**
   ```ts
   // tests/repository.test.ts — 用内存 fake store
   test('loadData returns DEFAULT_DATA when store empty', async () => { ... expect(await loadData()).toEqual(DEFAULT_DATA) })
@@ -126,16 +128,16 @@ typing-tutor/
   test('flush is debounced: no write before debounce elapses', async () => { /* fake timer 断言 */ })
   ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
   Run: `npx vitest run tests/repository.test.ts` — 预期 FAIL（模块不存在）。
 
-- [ ] **Step 3: 实现 `types.ts` 与 `repository.ts`**
+- [x] **Step 3: 实现 `types.ts` 与 `repository.ts`**
   用 `@tauri-apps/plugin-store` 的 `load`/`save`，`scheduleSave` 用 setTimeout 3s + `flush` 清定时器；`loadData` 缺字段时与 `DEFAULT_DATA` 深合并。`exportData` 用 `@tauri-apps/plugin-dialog` 的 `save` + `@tauri-apps/plugin-fs` 的 `writeTextFile`；`resetData` 写回 `DEFAULT_DATA`。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
   Run: `npx vitest run tests/repository.test.ts` — 预期 PASS。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "feat: add JSON persistence repository with debounce"
   ```
@@ -163,7 +165,7 @@ typing-tutor/
   - **统计记在目标键（expected）上**：无论命中与否 `keyStats[expected].count+1`；未命中时 `keyStats[expected].errors+1`；`recent10` 压入 `{correct, reactionMs}`（保 10 条）；`reactionMs = nowMs − 该目标键首次展示时刻`；`avgReactionMs` 为 recent10 均值。
   - `backspace()`：`index = max(0, index-1)`，不改任何统计（退格不抹错）。
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
   ```ts
   test('hit advances index and records keyStat', ...)       // target='ab'，按 'a' → index 1, keyStats['a'].count 1
   test('miss does not advance index and records error', ...) // target='ab'，按 'x' → index 0, errorCount 1
@@ -173,16 +175,16 @@ typing-tutor/
   test('backspace moves index back one and never negative', ...) // 命中 'a' 后 backspace → index 0；再 backspace → index 0，不崩
   ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
   Run: `npx vitest run tests/typingEngine.test.ts` — 预期 FAIL。
 
-- [ ] **Step 3: 实现 `typingEngine.ts`**
+- [x] **Step 3: 实现 `typingEngine.ts`**
   状态闭包推进；`recent10` 用数组 shift/push 保 10 条；`avgReactionMs` 每次重算。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
   Run: `npx vitest run tests/typingEngine.test.ts` — 预期 PASS。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "feat: add per-key typing engine state machine"
   ```
@@ -208,7 +210,7 @@ typing-tutor/
   export function generateSegment(unlocked: string[], keyStats: KeyStats, wordList: string[], length: number, mixMasteredRatio: number): string
   ```
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
   ```ts
   // adaptive.test.ts
   test('isKeyMastered: 样本不足 false', ...)        // count=10 → false
@@ -223,16 +225,16 @@ typing-tutor/
   test('generateSegment 优先易错键', ...)           // keyStats 中某键 errors 高 → 输出出现频次更高
   ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
   Run: `npx vitest run tests/adaptive.test.ts tests/contentGenerator.test.ts` — 预期 FAIL。
 
-- [ ] **Step 3: 实现 `adaptive.ts` 与 `contentGenerator.ts`**
+- [x] **Step 3: 实现 `adaptive.ts` 与 `contentGenerator.ts`**
   内容生成：按"错误率高/反应慢"加权抽键，混入 `mixMasteredRatio`(0.3) 的已掌握键；`generateSegment` 从 `filterWords` 结果中组词/句，空词时用 `canType` 通过的字符拼组合。
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
   Run: `npx vitest run tests/adaptive.test.ts tests/contentGenerator.test.ts` — 预期 PASS。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "feat: add adaptive key unlock rules and content generator"
   ```
@@ -257,7 +259,7 @@ typing-tutor/
   export function chineseAccuracy(target: string, input: string): number // clamp(1 - lev/max(len), 0, 1)
   ```
 
-- [ ] **Step 1: 写失败测试**
+- [x] **Step 1: 写失败测试**
   ```ts
   // chineseAccuracy.test.ts
   test('levenshtein: kitten/sitting = 3', ...)
@@ -269,15 +271,15 @@ typing-tutor/
   test('estimateDaysToNext: 数据不足返回 null', ...)
   ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
   Run: `npx vitest run tests/milestones.test.ts tests/chineseAccuracy.test.ts` — 预期 FAIL。
 
-- [ ] **Step 3: 实现 `milestones.ts` 与 `chineseAccuracy.ts`**
+- [x] **Step 3: 实现 `milestones.ts` 与 `chineseAccuracy.ts`**
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
   Run: `npx vitest run tests/milestones.test.ts tests/chineseAccuracy.test.ts` — 预期 PASS。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "feat: add milestone computation and Chinese edit-distance accuracy"
   ```
@@ -299,19 +301,19 @@ typing-tutor/
   ```
   - 练习关卡门（F/J 定位无门槛；基准键开始；短组合≥4键；单词=基准键齐全；句子=+空格；英文段落=全字母+标点）。
 
-- [ ] **Step 1: 创建 i18n 骨架**
+- [x] **Step 1: 创建 i18n 骨架**
   `vue-i18n` 实例 + `zh-CN.ts`（所有界面文案集中于此）；`App.vue` 挂载。
 
-- [ ] **Step 2: 实现 `practice.ts` store**
+- [x] **Step 2: 实现 `practice.ts` store**
   `keydown` 接 `engine.handleKey`（忽略修饰键/isComposing）；`skipKey` 调 `nextUnlockKey` 解锁下一键（不计达标）；`retrySet` 重置当前集合；段完成时把 `SessionResult` 写入 `history` 并 `scheduleSave`。
 
-- [ ] **Step 3: 实现 `PracticeView.vue` 与 `HomeView.vue`**
+- [x] **Step 3: 实现 `PracticeView.vue` 与 `HomeView.vue`**
   显示目标文本（当前字符高亮、已打字符对/错着色）、实时 WPM/连击、手指分工提示、"跳过此键""重练"按钮。
 
-- [ ] **Step 4: 手动验证**
+- [x] **Step 4: 手动验证**
   Run: `npm run tauri dev` — 预期：基准键开始，打错卡住、打对前进，跳过键立即解锁下一键，进度落盘（重启不丢）。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "feat: wire practice mode UI with adaptive engine and skip"
   ```
@@ -326,16 +328,16 @@ typing-tutor/
 - Consumes: `practice.ts` 的 `unlocked`。
 - Produces: `KeyboardMap.vue`（props `unlocked: string[]`，按 QWERTY 布局渲染键盘，解锁键点亮；`PracticeView` 集成）。
 
-- [ ] **Step 1: 实现 `KeyboardMap.vue`**
+- [x] **Step 1: 实现 `KeyboardMap.vue`**
   键盘网格，按手指分工着色（8 指 + 拇指，静态映射：`a`→左小指、`s`→左无名指…`;`→右小指），`unlocked` 中的键高亮 + 点亮动画；兼作"手指分工图"。
 
-- [ ] **Step 2: 加连击/音效反馈**
+- [x] **Step 2: 加连击/音效反馈**
   命中音、错误音、解锁音（`assets/sounds/`，可关闭）；连击数显示 + 命中动画；解锁时地图该键点亮动画。
 
-- [ ] **Step 3: 手动验证**
+- [x] **Step 3: 手动验证**
   Run: `npm run tauri dev` — 预期：解锁一个键地图亮一格；连击/音效生效，设置可关音效。
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
   ```bash
   git add -A && git commit -m "feat: add conquest keyboard map and arcade feedback"
   ```
@@ -356,15 +358,15 @@ typing-tutor/
   ```
   - 难度层 简单→中等→困难（随机文章，英+中）；通关门槛：英文 ≥25WPM 且 ≥92%；中文 ≥20字/分 且 ≥92%；达标解锁下一层；无跳过。
 
-- [ ] **Step 1: 实现 `endless.ts` + 随机文章语料（分难度层）**
+- [x] **Step 1: 实现 `endless.ts` + 随机文章语料（分难度层）**
 
-- [ ] **Step 2: 实现 `EndlessView.vue`**
+- [x] **Step 2: 实现 `EndlessView.vue`**
   整段显示 + 逐键着色 + WPM/准确率；结束时判定是否解锁下一层。
 
-- [ ] **Step 3: 手动验证**
+- [x] **Step 3: 手动验证**
   Run: `npm run tauri dev` — 预期：达标解锁下一层、不达标停留、不可跳过。
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
   ```bash
   git add -A && git commit -m "feat: add endless speed-test mode with merit tiers"
   ```
@@ -378,13 +380,13 @@ typing-tutor/
 - Consumes: `chineseAccuracy.ts`。
 - Produces: `ChineseTest.vue`（textarea 捕获 IME 提交文字，与目标对比，显示准确率/字每分/耗时）。
 
-- [ ] **Step 1: 实现 `ChineseTest.vue`**
+- [x] **Step 1: 实现 `ChineseTest.vue`**
   目标中文段落 + 输入框（系统 IME）；提交后 `chineseAccuracy(target, input)` 算准确率、`字/分 = 目标字数 / 耗时分钟`；结果进 `history`。
 
-- [ ] **Step 2: 手动验证**
+- [x] **Step 2: 手动验证**
   Run: `npm run tauri dev` — 预期：切中文输入法打字，提交得准确率/字每分；漏字/多字时准确率合理（不越界）。
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
   ```bash
   git add -A && git commit -m "feat: add Chinese whole-text speed test"
   ```
@@ -402,16 +404,16 @@ typing-tutor/
   export const useProgressStore = defineStore('progress', () => ({ milestones: Milestone[], history: SessionResult[], estimatedDays: number | null }))
   ```
 
-- [ ] **Step 1: 实现 `progress.ts`**
+- [x] **Step 1: 实现 `progress.ts`**
   从 repository 读 `keyStats`/`history`，调 `computeMilestones`/`estimateDaysToNext`。
 
-- [ ] **Step 2: 实现 `ProgressPanel.vue`**
+- [x] **Step 2: 实现 `ProgressPanel.vue`**
   五级里程碑（当前级、距下一级百分比、"预计还需约 N 天"标注估算）、历史记录、进步曲线、易错键；中文测速单列一栏。
 
-- [ ] **Step 3: 手动验证**
+- [x] **Step 3: 手动验证**
   Run: `npm run tauri dev` — 预期：面板正确反映解锁/成绩，估算显示或标"数据不足"。
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
   ```bash
   git add -A && git commit -m "feat: add progress panel with milestones and estimate"
   ```
@@ -426,19 +428,19 @@ typing-tutor/
 - Consumes: `repository.ts` 的 `exportData`/`resetData`、tauri-plugin-opener。
 - Produces: `settings.ts`（音效/暗色/休息提醒开关）；`SettingsView.vue`。
 
-- [ ] **Step 1: 实现 `settings.ts` + 暗色模式**
+- [x] **Step 1: 实现 `settings.ts` + 暗色模式**
   暗色模式跟随系统 + 手动切换（写 `settings.darkMode`，`App.vue` 挂 class）。
 
-- [ ] **Step 2: 实现休息提醒**
+- [x] **Step 2: 实现休息提醒**
   连续练习 ≥30 分钟（可关、阈值可调）→ 应用内温和弹窗提醒休息。
 
-- [ ] **Step 3: 实现导出/重置 + 反馈/捐赠链接**
+- [x] **Step 3: 实现导出/重置 + 反馈/捐赠链接**
   "导出进度"（`exportData`）、"重置进度"（`resetData`，二次确认）；"反馈问题"（opener 打开 GitHub Issues 与邮箱两个入口）、"支持作者"（opener 打开捐赠页占位）、"导出日志"。
 
-- [ ] **Step 4: 手动验证**
+- [x] **Step 4: 手动验证**
   Run: `npm run tauri dev` — 预期：开关生效、30 分钟弹提醒（可调短验证）、导出得到 JSON、重置回默认、链接在浏览器打开。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "feat: add settings, break reminder, export/reset, feedback and donation"
   ```
@@ -452,19 +454,19 @@ typing-tutor/
 **Interfaces:**
 - Consumes: 全部前置任务。
 
-- [ ] **Step 1: i18n 收尾**
+- [x] **Step 1: i18n 收尾**
   所有硬编码中文抽到 `zh-CN.ts`；`l`/`I`/`1`、`O`/`0` 无歧义字体应用到打字区。
 
-- [ ] **Step 2: 打包默认语料**
+- [x] **Step 2: 打包默认语料**
   英文组合/词表/句子/段落、中文段落、无尽模式分难度文章（公版/CC，注明来源）。
 
-- [ ] **Step 3: README**
+- [x] **Step 3: README**
   项目介绍、开发命令（`npm install`、`npm run tauri dev`、`npm test`）、架构说明、路线图。
 
-- [ ] **Step 4: 全量验证**
+- [x] **Step 4: 全量验证**
   Run: `npm test`（预期全 PASS）→ `npm run tauri dev` 走一遍完整流程（基准键→加键→段落→中文→无尽→进度面板）。
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
   ```bash
   git add -A && git commit -m "docs: polish demo, finish i18n, add README and bundled corpus"
   ```

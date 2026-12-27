@@ -74,13 +74,13 @@ src/
 
 ## Roadmap
 
-- **v1 (current)** — practice / endless / Chinese speed test / progress / settings.
-- **Release prep (done)** — brand name and icon, English UI with a language
-  switcher, CSP, macOS signing and notarisation scripts, privacy policy and EULA,
-  in-app donation page.
-- **Before publishing** — fill in the donation platform links and QR image
-  (`src/lib/links.ts`, `public/donate-qr.png`), upload to the App Store.
-- **Later** — multiple user profiles, richer Chinese typing, opt-in crash reports.
+- **v0.1.0 (released)** — practice / endless / Chinese speed test / conquest map /
+  progress / settings, Chinese + English UI. Notarised macOS DMG on
+  [GitHub Releases](https://github.com/jilingtian/keyfoundry/releases/latest);
+  Mac App Store build uploaded, awaiting review.
+- **In progress** — CI (tests + builds), Windows installer, universal macOS DMG.
+- **Later** — digits and symbol lessons, multiple user profiles, richer Chinese
+  typing, opt-in crash reports.
 
 ## Release
 
