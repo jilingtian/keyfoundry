@@ -30,8 +30,8 @@
     "category": "Education",
     "copyright": "Copyright © 2026 Shuan Yang",
     "license": "MIT",
-    "shortDescription": "Learn touch typing from scratch",
-    "longDescription": "KeyFoundry is a free, open-source touch typing tutor for absolute beginners. Start on the home row, unlock new keys as your accuracy and speed improve, and progress from key combos to words, sentences, English paragraphs and Chinese speed tests. Fully offline: no account, no tracking, no uploads.",
+    "shortDescription": "从基准键开始的盲打练习",
+    "longDescription": "键坊（KeyFoundry）是一个给「从零开始学打字」的人做的盲打练习工具。先把基准键 ASDF JKL; 练到不用看键盘，再按准确率逐个解锁新键，循序渐进到短组合、单词、句子、英文段落与中文测速。完全离线：不联网、不注册、不埋点、不上传任何练习记录。免费、开源，没有内购，也没有功能墙。",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
