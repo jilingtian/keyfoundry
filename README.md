@@ -1,6 +1,6 @@
-# KeyFoundry
+# KeyFoundry · 键坊
 
-一款**免费、开源（MIT）、零联网、零埋点**的盲打学习桌面应用，面向从零开始的用户。从基准键起步，按表现**自适应解锁新键**，一路练到英文段落与中文整段测速。支持 Windows 与 macOS。
+一款**免费、开源（MIT）、零联网、零埋点**的盲打学习桌面应用，面向从零开始的用户。从基准键起步，按表现**自适应解锁新键**，一路练到英文段落与中文整段测速。支持 Windows 与 macOS。中文界面里叫「键坊」。
 
 [English](README.en.md) · [隐私政策](docs/privacy-policy.md) · [EULA](docs/eula.md)
 

@@ -23,7 +23,10 @@ OUT="$ROOT/build/mas"
 profile_path() {
   local p
   for p in "$PROFILE_DIR"/*.provisionprofile; do
-    if security cms -D -i "$p" 2>/dev/null | plutil -extract Entitlements.com.apple.application-identifier raw - 2>/dev/null | grep -q "\.$BUNDLE_ID$"; then
+    [ -e "$p" ] || continue
+    # 键名里自带点号，不能用 plutil -extract 的 key path，直接转 xml 后取下一行
+    if security cms -D -i "$p" 2>/dev/null | plutil -convert xml1 -o - - 2>/dev/null \
+        | grep -A1 'application-identifier' | grep -q "\.$BUNDLE_ID<"; then
       echo "$p"
       return 0
     fi

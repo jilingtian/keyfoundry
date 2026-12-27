@@ -1,6 +1,6 @@
 export default {
   app: {
-    title: "KeyFoundry",
+    title: "键坊",
     tagline: "零基础盲打：从基准键开始，一次一个键",
   },
   home: {
@@ -94,7 +94,7 @@ export default {
   donate: {
     back: "返回",
     title: "支持作者",
-    heading: "KeyFoundry 完全免费",
+    heading: "键坊完全免费",
     body: "这是一个免费、开源、零追踪的工具。如果你觉得它帮到了你，欢迎支持一下作者。",
     privacy: "作者不会因为你的支持获得你的任何数据 —— 这个应用本来就不收集数据。",
     qrTitle: "扫码支持",
