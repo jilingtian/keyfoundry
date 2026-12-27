@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把 4:3 窗口截图排版成 App Store 要求的 16:10 (2560x1600)。"""
 from PIL import Image, ImageDraw, ImageFilter
-import sys, os
+import sys, os, stat
 
 W, H = 2560, 1600
 SHOT_H = 1300
@@ -53,5 +53,10 @@ pairs = [
     ("/tmp/kf-4-cn.png", f"{OUT_DIR}/04-chinese.png"),
 ]
 for s, d in pairs:
+    # /tmp 是共享目录：只接受本人拥有的普通文件，拒绝符号链接，
+    # 避免把他人放置的图片喂给 PIL 解码器。
     if os.path.exists(s):
+        st = os.lstat(s)
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid():
+            sys.exit(f"refusing to read {s}: not a regular file owned by you")
         compose(s, d)
