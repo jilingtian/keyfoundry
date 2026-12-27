@@ -234,11 +234,25 @@ if [ "$CHANNEL" = "direct" ]; then
   xcrun stapler staple "$APP_PATH"
   xcrun stapler validate "$APP_PATH"
 
-  # The .dmg needs its own staple: Gatekeeper checks the container the user
-  # actually downloads, and an unstapled dmg is rejected offline even when
-  # the .app inside carries a ticket.
+  # The .dmg needs its OWN notarization submission: the ticket above covers
+  # the .app's hash only, and Gatekeeper checks the container the user
+  # actually downloads. Stapling an unsubmitted dmg fails with
+  # "Record not found". notarytool accepts .dmg directly.
   for DMG in "$BUNDLE_DIR"/dmg/*.dmg; do
     [ -f "$DMG" ] || continue
+    if [ -n "${APPLE_API_KEY:-}" ] && [ -n "${APPLE_API_ISSUER:-}" ]; then
+      xcrun notarytool submit "$DMG" \
+        --key "$APPLE_API_KEY_PATH" \
+        --key-id "$APPLE_API_KEY" \
+        --issuer "$APPLE_API_ISSUER" \
+        --wait
+    else
+      xcrun notarytool submit "$DMG" \
+        --apple-id "$APPLE_ID" \
+        --password "$APPLE_PASSWORD" \
+        --team-id "$TEAM_ID" \
+        --wait
+    fi
     xcrun stapler staple "$DMG"
     xcrun stapler validate "$DMG"
   done
