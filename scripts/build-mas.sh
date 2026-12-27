@@ -57,6 +57,11 @@ APP="$OUT/$APP_NAME.app"
 echo "==> 嵌入描述文件"
 cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"
 
+# 下载的 profile 带 com.apple.quarantine 等下载标记，App Store 校验会拒收
+# （ITMS-91109: quarantine attribute not permitted）。签名前清掉整个 bundle
+# 的扩展属性，确保 payload 干净。
+xattr -cr "$APP"
+
 echo "==> 用 App Store 证书签名（无 hardened runtime）"
 codesign --force --sign "$APP_SIGN_ID" --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --strict --verbose=2 "$APP"
