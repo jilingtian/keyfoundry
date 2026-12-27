@@ -21,6 +21,8 @@ export interface SessionResult {
 
 export type ThemeMode = "system" | "light" | "dark";
 
+export type LocalePreference = "system" | "zh-CN" | "en-US";
+
 export interface AppData {
   progress: { unlocked: string[]; endlessTier: number };
   keyStats: KeyStats;
@@ -28,6 +30,7 @@ export interface AppData {
   settings: {
     sound: boolean;
     darkMode: ThemeMode;
+    locale: LocalePreference;
     breakReminder: boolean;
     breakMinutes: number;
   };
@@ -41,5 +44,5 @@ export const DEFAULT_DATA: AppData = {
   progress: { unlocked: [...HOME_ROW], endlessTier: 0 },
   keyStats: {},
   history: [],
-  settings: { sound: true, darkMode: "system", breakReminder: true, breakMinutes: 30 },
+  settings: { sound: true, darkMode: "system", locale: "system", breakReminder: true, breakMinutes: 30 },
 };

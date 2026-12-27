@@ -8,6 +8,8 @@ import { openPath, openUrl } from "@tauri-apps/plugin-opener";
 import { appLogDir } from "@tauri-apps/api/path";
 import { confirm } from "@tauri-apps/plugin-dialog";
 import type { ThemeMode } from "@/engine/types";
+import { LOCALES } from "@/i18n";
+import { APP_LINKS } from "@/lib/links";
 
 const emit = defineEmits<{ (e: "back"): void }>();
 
@@ -15,10 +17,9 @@ const { t } = useI18n();
 const settings = useSettingsStore();
 const appData = useAppDataStore();
 
-// Placeholder endpoints — filled by the author before release.
-const GITHUB_ISSUES_URL = "https://github.com/your-org/typing-tutor/issues";
-const FEEDBACK_EMAIL = "mailto:you@example.com";
-const DONATE_URL = "https://example.com/donate";
+const GITHUB_ISSUES_URL = APP_LINKS.issues;
+const FEEDBACK_EMAIL = APP_LINKS.email;
+const DONATE_URL = APP_LINKS.donate;
 
 const THEME_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
   { value: "system", label: "themeSystem" },
@@ -81,6 +82,20 @@ function open(url: string): void {
               @click="settings.setDarkMode(opt.value)"
             >
               {{ $t(`settings.${opt.label}`) }}
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">{{ $t("settings.language") }}</span>
+          <div class="segmented">
+            <button
+              v-for="opt in LOCALES"
+              :key="opt.value"
+              class="seg"
+              :class="{ active: settings.settings.locale === opt.value }"
+              @click="settings.setLocalePreference(opt.value)"
+            >
+              {{ $t(opt.label) }}
             </button>
           </div>
         </div>

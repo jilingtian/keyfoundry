@@ -1,8 +1,9 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
-import type { ThemeMode } from "@/engine/types";
+import type { LocalePreference, ThemeMode } from "@/engine/types";
 import { useAppDataStore } from "@/stores/appData";
 import { setSoundEnabled } from "@/lib/sounds";
+import { resolveLocale, setLocale } from "@/i18n";
 
 export const useSettingsStore = defineStore("settings", () => {
   const appData = useAppDataStore();
@@ -61,6 +62,20 @@ export const useSettingsStore = defineStore("settings", () => {
     settings.value.darkMode = mode;
   }
 
+  // Keep vue-i18n in sync with the persisted preference. "system" resolves
+  // against the OS locale, so it is re-applied when the preference changes.
+  watch(
+    () => settings.value.locale,
+    (pref) => setLocale(pref),
+    { immediate: true },
+  );
+
+  function setLocalePreference(pref: LocalePreference): void {
+    settings.value.locale = pref;
+  }
+
+  const effectiveLocale = computed(() => resolveLocale(settings.value.locale));
+
   function setBreakReminder(v: boolean): void {
     settings.value.breakReminder = v;
     if (!v) activeSeconds = 0;
@@ -74,12 +89,14 @@ export const useSettingsStore = defineStore("settings", () => {
   return {
     settings,
     effectiveTheme,
+    effectiveLocale,
     showReminder,
     startActiveTimer,
     stopActiveTimer,
     dismissReminder,
     setSound,
     setDarkMode,
+    setLocalePreference,
     setBreakReminder,
     setBreakMinutes,
   };

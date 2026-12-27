@@ -1,7 +1,7 @@
 export default {
   app: {
-    title: "零基础盲打",
-    tagline: "从基准键开始，一次一个键，学会盲打",
+    title: "KeyFoundry",
+    tagline: "零基础盲打：从基准键开始，一次一个键",
   },
   home: {
     practice: "练习模式",
@@ -99,6 +99,10 @@ export default {
     themeSystem: "跟随系统",
     themeLight: "浅色",
     themeDark: "深色",
+    language: "语言",
+    languageSystem: "跟随系统",
+    languageZh: "简体中文",
+    languageEn: "English",
     sound: "音效",
     soundDesc: "按键命中 / 错误 / 解锁提示音",
     break: "休息提醒",
