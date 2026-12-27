@@ -92,11 +92,63 @@ log "Available signing identities"
 security find-identity -v -p codesigning
 
 # -------------------------------------------------------------------- build
+# The App Sandbox entitlement can only be granted by a provisioning profile.
+# A sandboxed build signed WITHOUT a profile verifies fine but cannot launch
+# ("Launchd job spawn failed"), so the two channels differ:
+#
+#   appstore - keeps the sandbox entitlements, needs a .provisionprofile
+#   direct   - Developer ID distribution; the sandbox is not required for
+#              notarisation and cannot be granted without a profile
+#
+# The direct channel therefore needs a sandbox-free entitlements file. Rather
+# than silently editing tauri.conf.json, it looks for an explicit opt-in
+# file (src-tauri/Entitlements.direct.plist) and refuses to run without one.
+CONF="src-tauri/tauri.conf.json"
+DIRECT_ENTITLEMENTS="src-tauri/Entitlements.direct.plist"
+BASE_ENTITLEMENTS="src-tauri/Entitlements.plist"
+
 if [ "$CHANNEL" = "direct" ]; then
   log "Building signed + notarized .app and .dmg (Developer ID)"
+
+  if [ ! -f "$DIRECT_ENTITLEMENTS" ]; then
+    cat >&2 <<EOF
+
+error: the direct channel needs a sandbox-free entitlements file.
+
+  The App Sandbox entitlement can only be granted by a provisioning profile.
+  A build signed with it but without a profile verifies cleanly and then
+  fails to launch.
+
+  Create $DIRECT_ENTITLEMENTS from $BASE_ENTITLEMENTS by removing these keys:
+      com.apple.security.app-sandbox
+      com.apple.security.files.user-selected.read-write
+
+  and point the build at it, e.g. by adding to tauri.conf.json:
+      "bundle": { "macOS": { "entitlements": "./Entitlements.direct.plist" } }
+
+  Alternatively, use the App Store channel:
+      scripts/release-macos.sh appstore
+
+EOF
+    die "missing $DIRECT_ENTITLEMENTS"
+  fi
+
+  cp "$CONF" "$CONF.backup.$$"
+  trap 'cp "$CONF.backup.$$" "$CONF"; rm -f "$CONF.backup.$$"; cleanup; rm -f "$CERT_PATH"' EXIT
+  python3 - "$CONF" "$DIRECT_ENTITLEMENTS" <<'PY'
+import json, sys
+conf_path, entitlements_path = sys.argv[1], sys.argv[2]
+with open(conf_path) as f:
+    conf = json.load(f)
+conf["bundle"]["macOS"]["entitlements"] = "./Entitlements.direct.plist"
+with open(conf_path, "w") as f:
+    json.dump(conf, f, indent=2, ensure_ascii=False)
+PY
   npm run tauri build -- --bundles app,dmg
+  cp "$CONF.backup.$$" "$CONF"
+  rm -f "$CONF.backup.$$"
 else
-  log "Building Mac App Store .app (Apple Distribution)"
+  log "Building Mac App Store .app (Apple Distribution, App Sandbox)"
   npm run tauri build -- --bundles app
 fi
 
@@ -111,6 +163,21 @@ codesign --display --verbose=4 "$APP_PATH" 2>&1 | grep -E "Identifier|Authority|
 
 log "Verifying entitlements"
 codesign --display --entitlements - "$APP_PATH" 2>/dev/null || true
+
+# A sandboxed build without a provisioning profile signs fine but cannot
+# launch. Catch that here rather than shipping a bundle that dies on first run.
+log "Verifying the app launches"
+if open "$APP_PATH" 2>/dev/null; then
+  sleep 5
+  if pgrep -f "$APP_NAME.app/Contents/MacOS" >/dev/null 2>&1; then
+    echo "launch OK"
+    pkill -f "$APP_NAME.app/Contents/MacOS" 2>/dev/null || true
+  else
+    die "the app signed and verified but exited immediately on launch"
+  fi
+else
+  die "could not launch $APP_PATH (sandbox entitlements without a provisioning profile?)"
+fi
 
 # --------------------------------------------------------------- notarize
 if [ "$CHANNEL" = "direct" ]; then

@@ -87,6 +87,35 @@ xcrun altool --upload-app --type macos --file KeyFoundry.pkg \
 
 > `altool` 需要 App Store Connect API key（**Individual Keys**，不是 Team key）。
 
+### ⚠️ App Sandbox 需要 provisioning profile（重要）
+
+`src-tauri/Entitlements.plist` 打开了 `com.apple.security.app-sandbox`。**沙盒权限只能由
+provisioning profile 授予**，因此在本机尚未配置 profile 时，带该 entitlements 的构建
+**无法启动**（表现为 `Launch failed` / `Launchd job spawn failed`，且没有应用日志）。
+
+这不是构建错误，`codesign --verify` 仍然通过 —— 只有真正 launch 才会暴露。
+
+仓库里为此准备了两个 entitlements 文件：
+
+| 文件 | 沙盒 | 用于 |
+|---|---|---|
+| `src-tauri/Entitlements.plist` | ✅ 开启 | Mac App Store 通道 |
+| `src-tauri/Entitlements.direct.plist` | ❌ 关闭 | Developer ID 直发通道 |
+
+| 通道 | 需要什么 | 是否要 profile |
+|---|---|---|
+| **Developer ID 直发** | 不带沙盒 entitlements | 不需要 |
+| **Mac App Store** | 沙盒 entitlements | **需要** Mac App Store Connect profile |
+
+`scripts/release-macos.sh direct` 会自动把 `bundle.macOS.entitlements` 临时切到
+`Entitlements.direct.plist`，构建完再恢复（`tauri.conf.json` 不会被改动）。
+
+脚本还会在签名后实际启动一次应用：签名有效但启动即退出会直接报错，
+不会让你把一个打不开的包发出去。
+
+> 若你更想全程保留沙盒，走 App Store 通道即可 —— 按第 4 节配置 profile 后，
+> `scripts/release-macos.sh appstore` 就能产出带沙盒的 `.pkg`。
+
 ## 4. App Store 上架清单
 
 已在仓库内配置好的部分：

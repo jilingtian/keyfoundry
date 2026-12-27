@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Entitlements for the Developer ID direct-distribution channel.
+
+         The App Sandbox is deliberately absent here: that entitlement can
+         only be granted by a provisioning profile, and a Developer ID build
+         signed with it (but without a profile) passes codesign --verify and
+         then fails to launch with "Launchd job spawn failed".
+
+         The App Store build uses Entitlements.plist, which does enable the
+         sandbox and therefore requires a Mac App Store Connect profile.
+
+         See docs/signing.md. -->
+    <key>com.apple.application-identifier</key>
+    <string>85NR95A2JL.com.yang.keyfoundry</string>
+
+    <key>com.apple.developer.team-identifier</key>
+    <string>85NR95A2JL</string>
+  </dict>
+</plist>
